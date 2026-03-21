@@ -12,8 +12,8 @@
     <Authors>Agent 57951</Authors>
     <Copyright>Copyright © 2025 Agent 57951</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://57951.github.io/KurdishCalendar</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/57951/KurdishCalendar</RepositoryUrl>
+    <PackageProjectUrl>https://0xe25f.github.io/KurdishCalendar</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/0xe25f/KurdishCalendar</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>kurdish;calendar;date;sorani;kurmanji;hawrami;nowruz;solar-hijri;kurdistan;astronomical;equinox;nowruz;newroz</PackageTags>
     <PackageIcon>icon.png</PackageIcon>

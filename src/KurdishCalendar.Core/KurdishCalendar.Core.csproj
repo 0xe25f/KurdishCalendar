@@ -16,8 +16,8 @@
     <Description>A reusable .NET library for Kurdish calendar date handling, conversion, and formatting with support for Sorani, Kurmanji, and Hawrami dialects in both Latin and Arabic scripts. Includes simplified and astronomical calculations for maximum accuracy.</Description>
     <Copyright>Copyright © 2025 Agent 57951</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/57951/KurdishCalendar</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/57951/KurdishCalendar</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/0xe25f/KurdishCalendar</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/0xe25f/KurdishCalendar</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>kurdish;calendar;date;sorani;kurmanji;hawrami;nowruz;solar-hijri;hijri;kurdistan;erbil;astronomy;gregorian;astronomical;nowruz;newroz;equinox</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>

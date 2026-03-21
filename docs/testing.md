@@ -144,7 +144,7 @@ dotnet --version  # Should be 10.0 or higher
 ### Clone Repository
 
 ```bash
-git clone https://github.com/57951/KurdishCalendar
+git clone https://github.com/0xe25f/KurdishCalendar
 cd KurdishCalendar
 ```
 

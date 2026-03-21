@@ -3,10 +3,10 @@ title: Kurdish Calendar for .NET
 description: Fully featured Kurdish calendar library for .NET applications
 theme: jekyll-theme-cayman
 baseurl: /KurdishCalendar
-url: https://57951.github.io
+url: https://0xe25f.github.io
 
 # Repository information (required for local builds and GitHub links)
-repository: 57951/KurdishCalendar
+repository: 0xe25f/KurdishCalendar
 
 # Build settings
 markdown: kramdown

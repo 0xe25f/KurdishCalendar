@@ -61,7 +61,7 @@ Documentation improvements are welcome:
 ### Clone Repository
 
 ```bash
-git clone https://github.com/57951/KurdishCalendar.git
+git clone https://github.com/0xe25f/KurdishCalendar.git
 cd KurdishCalendar
 ```
 
@@ -281,7 +281,7 @@ public static DateTime GetCached(int year)
 ```bash
 # On GitHub, click "Fork" button
 # Clone your fork
-git clone https://github.com/57951/KurdishCalendar.git
+git clone https://github.com/0xe25f/KurdishCalendar.git
 ```
 
 ### 2. Create Branch

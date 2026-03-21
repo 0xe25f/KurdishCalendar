@@ -316,7 +316,7 @@ This library is licensed under the MIT Licence. See [LICENSE](LICENSE.md) for fu
 ## Support
 
 For issues, questions, or contributions:
-- **GitHub Issues**: [Report an issue](https://github.com/57951/KurdishCalendar/issues)
+- **GitHub Issues**: [Report an issue](https://github.com/0xe25f/KurdishCalendar/issues)
 - **Documentation**: See `docs/` directory
 - **Examples**: See [docs/examples.md](docs/examples.md)
 
