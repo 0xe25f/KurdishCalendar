@@ -46,32 +46,34 @@ dotnet test --logger "console;verbosity=detailed"
 
 ### Run Specific Test Category
 
+Filter the existing suite by class or method name. Use `Category=Conversion` only for tests marked with `[Trait("Category", "Conversion")]`.
+
 ```bash
 # Date conversion tests
-dotnet test --filter "Category=Conversion"
+dotnet test --filter "FullyQualifiedName~ToDateTime"
 
 # Astronomical tests
-dotnet test --filter "Category=Astronomical"
+dotnet test --filter "FullyQualifiedName~Astronomical"
 
 # Formatting tests
-dotnet test --filter "Category=Formatting"
+dotnet test --filter "FullyQualifiedName~Formatter"
 
 # Parsing tests
-dotnet test --filter "Category=Parsing"
+dotnet test --filter "FullyQualifiedName~Parsing"
 
 # Leap year tests
-dotnet test --filter "Category=LeapYear"
+dotnet test --filter "FullyQualifiedName~LeapYear"
 
-# Arithmetic tests
-dotnet test --filter "Category=Arithmetic"
+# AddDays tests
+dotnet test --filter "FullyQualifiedName~AddDays"
 ```
 
 ### Run Specific Test Class
 
 ```bash
-dotnet test --filter "ClassName~KurdishDateTests"
-dotnet test --filter "ClassName~AstronomicalDateTests"
-dotnet test --filter "ClassName~FormattingTests"
+dotnet test --filter "FullyQualifiedName~KurdishDateTests"
+dotnet test --filter "FullyQualifiedName~KurdishAstronomicalDateTests"
+dotnet test --filter "FullyQualifiedName~GregorianFormattersTests"
 ```
 
 ### Generate Code Coverage Report
@@ -92,18 +94,20 @@ dotnet test /p:CollectCoverage=true /p:CoverletOutputFormat=opencover
 - Leap year day validation
 - Boundary conditions
 
+Place these methods in a public xUnit test class with `using System;`, `using KurdishCalendar.Core;` and `using Xunit;`.
+
 ```csharp
-[Test]
+[Fact]
 public void Constructor_ValidDate_CreatesDate()
 {
   var date = new KurdishDate(2725, 6, 15);
   
-  Assert.AreEqual(2725, date.Year);
-  Assert.AreEqual(6, date.Month);
-  Assert.AreEqual(15, date.Day);
+  Assert.Equal(2725, date.Year);
+  Assert.Equal(6, date.Month);
+  Assert.Equal(15, date.Day);
 }
 
-[Test]
+[Fact]
 public void Constructor_InvalidMonth_ThrowsException()
 {
   Assert.Throws<ArgumentOutOfRangeException>(() =>
@@ -123,27 +127,27 @@ public void Constructor_InvalidMonth_ThrowsException()
 - Boundary date conversion
 
 ```csharp
-[Test]
-[Category("Conversion")]
+[Fact]
+[Trait("Category", "Conversion")]
 public void Newroz2725_ConvertsToMarch21()
 {
   var kurdish = new KurdishDate(2725, 1, 1);
   DateTime gregorian = kurdish.ToDateTime();
   
-  Assert.AreEqual(2025, gregorian.Year);
-  Assert.AreEqual(3, gregorian.Month);
-  Assert.AreEqual(21, gregorian.Day);
+  Assert.Equal(2025, gregorian.Year);
+  Assert.Equal(3, gregorian.Month);
+  Assert.Equal(21, gregorian.Day);
 }
 
-[Test]
-[Category("Conversion")]
+[Fact]
+[Trait("Category", "Conversion")]
 public void RoundTrip_MaintainsDate()
 {
   KurdishDate original = new KurdishDate(2725, 6, 15);
   DateTime gregorian = original.ToDateTime();
   KurdishDate roundTrip = KurdishDate.FromDateTime(gregorian);
   
-  Assert.AreEqual(original, roundTrip);
+  Assert.Equal(original, roundTrip);
 }
 ```
 
@@ -159,28 +163,28 @@ public void RoundTrip_MaintainsDate()
 - Calculating differences
 
 ```csharp
-[Test]
-[Category("Arithmetic")]
+[Fact]
+[Trait("Category", "Arithmetic")]
 public void AddDays_OneDay_IncrementsCorrectly()
 {
   var date = new KurdishDate(2725, 1, 1);
   var tomorrow = date.AddDays(1);
   
-  Assert.AreEqual(2725, tomorrow.Year);
-  Assert.AreEqual(1, tomorrow.Month);
-  Assert.AreEqual(2, tomorrow.Day);
+  Assert.Equal(2725, tomorrow.Year);
+  Assert.Equal(1, tomorrow.Month);
+  Assert.Equal(2, tomorrow.Day);
 }
 
-[Test]
-[Category("Arithmetic")]
+[Fact]
+[Trait("Category", "Arithmetic")]
 public void AddMonths_CrossesYearBoundary()
 {
   var date = new KurdishDate(2724, 12, 15);
   var nextMonth = date.AddMonths(1);
   
-  Assert.AreEqual(2725, nextMonth.Year);
-  Assert.AreEqual(1, nextMonth.Month);
-  Assert.AreEqual(15, nextMonth.Day);
+  Assert.Equal(2725, nextMonth.Year);
+  Assert.Equal(1, nextMonth.Month);
+  Assert.Equal(15, nextMonth.Day);
 }
 ```
 
@@ -214,24 +218,24 @@ public void SimplifiedYearsIncludeTheFollowingFebruary()
 - Text direction (LTR/RTL)
 
 ```csharp
-[Test]
-[Category("Formatting")]
+[Fact]
+[Trait("Category", "Formatting")]
 public void Format_SoraniLatin_LongDate()
 {
   var date = new KurdishDate(2725, 6, 15);
   string formatted = date.ToString("D", KurdishDialect.SoraniLatin);
   
-  Assert.AreEqual("15 Xermanan 2725", formatted);
+  Assert.Equal("15 Xermanan 2725", formatted);
 }
 
-[Test]
-[Category("Formatting")]
+[Fact]
+[Trait("Category", "Formatting")]
 public void Format_SoraniArabic_UsesArabicNumerals()
 {
   var date = new KurdishDate(2725, 6, 15);
   string formatted = date.ToString("d", KurdishDialect.SoraniArabic);
   
-  Assert.AreEqual("١٥/٠٦/٢٧٢٥", formatted);
+  Assert.Equal("٢٧٢٥/٦/١٥", formatted);
 }
 ```
 
@@ -246,20 +250,20 @@ public void Format_SoraniArabic_UsesArabicNumerals()
 - Invalid format handling
 
 ```csharp
-[Test]
-[Category("Parsing")]
+[Fact]
+[Trait("Category", "Parsing")]
 public void Parse_LongFormat_ParsesCorrectly()
 {
   string input = "15 Xermanan 2725";
   var parsed = KurdishDate.Parse(input, KurdishDialect.SoraniLatin);
   
-  Assert.AreEqual(2725, parsed.Year);
-  Assert.AreEqual(6, parsed.Month);
-  Assert.AreEqual(15, parsed.Day);
+  Assert.Equal(2725, parsed.Year);
+  Assert.Equal(6, parsed.Month);
+  Assert.Equal(15, parsed.Day);
 }
 
-[Test]
-[Category("Parsing")]
+[Fact]
+[Trait("Category", "Parsing")]
 public void TryParse_InvalidFormat_ReturnsFalse()
 {
   bool success = KurdishDate.TryParse(
@@ -268,7 +272,7 @@ public void TryParse_InvalidFormat_ReturnsFalse()
     out KurdishDate result
   );
   
-  Assert.IsFalse(success);
+  Assert.False(success);
 }
 ```
 
@@ -290,8 +294,8 @@ public void AstronomicalDate_2025Equinox_WithinOneMinute()
   Assert.InRange((calculated - expected).Duration().TotalSeconds, 0, 60);
 }
 
-[Test]
-[Category("Astronomical")]
+[Fact]
+[Trait("Category", "Astronomical")]
 public void AstronomicalLeapYear_DeterminedBy366Days()
 {
   var date = KurdishAstronomicalDate.FromErbil(2725, 1, 1);
@@ -303,7 +307,7 @@ public void AstronomicalLeapYear_DeterminedBy366Days()
   int daysBetween = (nextNowruz.Date - thisNowruz.Date).Days;
   bool expectedLeap = (daysBetween == 366);
   
-  Assert.AreEqual(expectedLeap, date.IsLeapYear);
+  Assert.Equal(expectedLeap, date.IsLeapYear);
 }
 ```
 
@@ -317,18 +321,18 @@ public void AstronomicalLeapYear_DeterminedBy366Days()
 - Month name retrieval
 
 ```csharp
-[Test]
-[Category("Formatting")]
+[Fact]
+[Trait("Category", "Formatting")]
 public void GregorianSorani_FormatsCorrectly()
 {
   DateTime date = new DateTime(2025, 1, 28);
   string formatted = date.ToSoraniGregorian();
   
-  Assert.AreEqual("28 Kanûnî Duhem 2025", formatted);
+  Assert.Equal("28 Kanûnî Duhem 2025", formatted);
 }
 
-[Test]
-[Category("Formatting")]
+[Fact]
+[Trait("Category", "Formatting")]
 public void GregorianKurmanji_ArabicScript_UsesArabicNumerals()
 {
   DateTime date = new DateTime(2025, 5, 15);
@@ -336,7 +340,7 @@ public void GregorianKurmanji_ArabicScript_UsesArabicNumerals()
     GregorianKurmanjiFormatter.ScriptType.Arabic
   );
   
-  Assert.AreEqual("١٥ گولان ٢٠٢٥", formatted);
+  Assert.Equal("٢٠٢٥ گولان ١٥", formatted);
 }
 ```
 
@@ -350,26 +354,26 @@ public void GregorianKurmanji_ArabicScript_UsesArabicNumerals()
 - IComparable implementation
 
 ```csharp
-[Test]
-[Category("Comparison")]
+[Fact]
+[Trait("Category", "Comparison")]
 public void Equality_SameDates_ReturnsTrue()
 {
   var date1 = new KurdishDate(2725, 6, 15);
   var date2 = new KurdishDate(2725, 6, 15);
   
-  Assert.IsTrue(date1 == date2);
-  Assert.IsTrue(date1.Equals(date2));
+  Assert.True(date1 == date2);
+  Assert.True(date1.Equals(date2));
 }
 
-[Test]
-[Category("Comparison")]
+[Fact]
+[Trait("Category", "Comparison")]
 public void Comparison_EarlierDate_ReturnsNegative()
 {
   var earlier = new KurdishDate(2725, 1, 1);
   var later = new KurdishDate(2725, 6, 15);
   
-  Assert.IsTrue(earlier < later);
-  Assert.AreEqual(-1, earlier.CompareTo(later));
+  Assert.True(earlier < later);
+  Assert.Equal(-1, earlier.CompareTo(later));
 }
 ```
 
@@ -383,26 +387,26 @@ public void Comparison_EarlierDate_ReturnsNegative()
 - Invalid input handling
 
 ```csharp
-[Test]
-[Category("EdgeCase")]
+[Fact]
+[Trait("Category", "EdgeCase")]
 public void LastDayOfYear_NonLeap_TransitionsToNewYear()
 {
   var date = new KurdishDate(2724, 12, 29);
   var nextDay = date.AddDays(1);
   
-  Assert.AreEqual(2725, nextDay.Year);
-  Assert.AreEqual(1, nextDay.Month);
-  Assert.AreEqual(1, nextDay.Day);
+  Assert.Equal(2725, nextDay.Year);
+  Assert.Equal(1, nextDay.Month);
+  Assert.Equal(1, nextDay.Day);
 }
 
-[Test]
-[Category("EdgeCase")]
+[Fact]
+[Trait("Category", "EdgeCase")]
 public void AddMonths_From31DayMonth_To30DayMonth_AdjustsDay()
 {
   var date = new KurdishDate(2725, 6, 31); // Xermanan (31 days)
   var nextMonth = date.AddMonths(1); // Rezber (30 days)
   
-  Assert.AreEqual(30, nextMonth.Day);
+  Assert.Equal(30, nextMonth.Day);
 }
 ```
 
@@ -460,21 +464,16 @@ jobs:
 
 ## Test Utilities
 
-**TestUtilities.cs** provides helper methods:
+An xUnit helper can compare date components individually.
 
 ```csharp
 public static class TestUtilities
 {
   public static void AssertDatesEqual(KurdishDate expected, KurdishDate actual)
   {
-    Assert.AreEqual(expected.Year, actual.Year);
-    Assert.AreEqual(expected.Month, actual.Month);
-    Assert.AreEqual(expected.Day, actual.Day);
-  }
-  
-  public static KurdishDate[] GenerateDateRange(KurdishDate start, KurdishDate end)
-  {
-    // Generate all dates in range
+    Assert.Equal(expected.Year, actual.Year);
+    Assert.Equal(expected.Month, actual.Month);
+    Assert.Equal(expected.Day, actual.Day);
   }
 }
 ```
@@ -484,11 +483,11 @@ public static class TestUtilities
 Performance tests verify acceptable execution times:
 
 ```csharp
-[Test]
-[Category("Performance")]
+[Fact]
+[Trait("Category", "Performance")]
 public void DateCreation_CompletesInReasonableTime()
 {
-  var stopwatch = Stopwatch.StartNew();
+  var stopwatch = System.Diagnostics.Stopwatch.StartNew();
   
   for (int i = 0; i < 10000; i++)
   {
@@ -496,7 +495,7 @@ public void DateCreation_CompletesInReasonableTime()
   }
   
   stopwatch.Stop();
-  Assert.IsTrue(stopwatch.ElapsedMilliseconds < 100); // ~5μs per date
+  Assert.True(stopwatch.ElapsedMilliseconds < 100);
 }
 ```
 
@@ -504,21 +503,13 @@ public void DateCreation_CompletesInReasonableTime()
 
 ### Test Naming Convention
 
-```csharp
-[Test]
-public void MethodName_Scenario_ExpectedOutcome()
-{
-  // Example:
-  // AddDays_PositiveValue_AddsCorrectly
-  // Parse_InvalidFormat_ThrowsException
-}
-```
+Use `MethodName_Scenario_ExpectedOutcome`, for example `AddDays_PositiveValue_AddsCorrectly`.
 
 ### Test Structure (AAA Pattern)
 
 ```csharp
-[Test]
-public void Method_Scenario_Outcome()
+[Fact]
+public void AddDays_OneDay_AdvancesToSecondDay()
 {
   // Arrange - Set up test data
   KurdishDate date = new KurdishDate(2725, 1, 1);
@@ -527,18 +518,18 @@ public void Method_Scenario_Outcome()
   KurdishDate result = date.AddDays(1);
   
   // Assert - Verify the outcome
-  Assert.AreEqual(2, result.Day);
+  Assert.Equal(2, result.Day);
 }
 ```
 
 ### Adding Test Categories
 
 ```csharp
-[Test]
-[Category("YourCategory")]
-public void YourTest()
+[Fact]
+[Trait("Category", "Conversion")]
+public void ToDateTime_Newroz_ConvertsToMarch21()
 {
-  // Test implementation
+  Assert.Equal(new DateTime(2025, 3, 21), new KurdishDate(2725, 1, 1).ToDateTime());
 }
 ```
 
@@ -549,7 +540,7 @@ When contributing new features, please include:
 1. **Unit tests** for all new functionality
 2. **Edge case tests** for boundary conditions
 3. **Documentation** in code comments
-4. **Category attributes** for organisation
+4. **xUnit category traits** for organisation
 
 See [CONTRIBUTING.md](../../docs/contributing.md) for full guidelines.
 

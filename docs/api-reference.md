@@ -268,14 +268,15 @@ public KurdishDate AddYears(int years)
 
 **Returns:** New KurdishDate
 
-The day is clamped to the last day of the target month when necessary. An invalid offset or resulting year raises `ArgumentOutOfRangeException`.
+The method adds `years` to the current year and keeps the same month. It preserves the day unless it falls beyond the end of the target month. In that case, day 30 of month 12 becomes day 29 in a non-leap year.
 
-Simplified dates support years 1 through `int.MaxValue` for month arithmetic. For example, adding one month to 29/12/10699 gives 29/01/10700. Adding zero months preserves any constructed date. Gregorian conversion still requires a representable `DateTime`. Astronomical years remain limited to 701–3700.
+The resulting year must be between 1 and `int.MaxValue`, inclusive. A result outside this range raises `ArgumentOutOfRangeException`.
 
 **Example:**
 ```csharp
-KurdishDate date = new KurdishDate(2725, 1, 1);
-KurdishDate nextYear = date.AddYears(1);
+var leapDay = new KurdishDate(2727, 12, 30);
+var nextYear = leapDay.AddYears(1); // 29/12/2728
+var previousYear = leapDay.AddYears(-1); // 29/12/2726
 ```
 
 #### DaysDifference

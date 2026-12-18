@@ -156,8 +156,10 @@ public KurdishDate AddDays(int days)
 
 **All new code must include tests:**
 
+Place these methods in a public xUnit test class with `using System;`, `using KurdishCalendar.Core;` and `using Xunit;`.
+
 ```csharp
-[Test]
+[Fact]
 public void AddDays_PositiveValue_AddsCorrectly()
 {
   // Arrange
@@ -167,12 +169,12 @@ public void AddDays_PositiveValue_AddsCorrectly()
   KurdishDate result = date.AddDays(5);
   
   // Assert
-  Assert.AreEqual(2725, result.Year);
-  Assert.AreEqual(1, result.Month);
-  Assert.AreEqual(20, result.Day);
+  Assert.Equal(2725, result.Year);
+  Assert.Equal(1, result.Month);
+  Assert.Equal(20, result.Day);
 }
 
-[Test]
+[Fact]
 public void AddDays_NegativeValue_SubtractsCorrectly()
 {
   // Arrange
@@ -182,12 +184,12 @@ public void AddDays_NegativeValue_SubtractsCorrectly()
   KurdishDate result = date.AddDays(-5);
   
   // Assert
-  Assert.AreEqual(2725, result.Year);
-  Assert.AreEqual(1, result.Month);
-  Assert.AreEqual(10, result.Day);
+  Assert.Equal(2725, result.Year);
+  Assert.Equal(1, result.Month);
+  Assert.Equal(10, result.Day);
 }
 
-[Test]
+[Fact]
 public void AddDays_CrossesMonthBoundary()
 {
   // Arrange
@@ -197,9 +199,9 @@ public void AddDays_CrossesMonthBoundary()
   KurdishDate result = date.AddDays(2);
   
   // Assert
-  Assert.AreEqual(2725, result.Year);
-  Assert.AreEqual(2, result.Month);
-  Assert.AreEqual(1, result.Day);
+  Assert.Equal(2725, result.Year);
+  Assert.Equal(2, result.Month);
+  Assert.Equal(1, result.Day);
 }
 ```
 
@@ -412,20 +414,12 @@ To propose a new dialect:
 ### Writing Good Tests
 
 **Test Naming:**
-```csharp
-[Test]
-public void MethodName_Scenario_ExpectedOutcome()
-{
-  // Example:
-  // AddDays_PositiveValue_AddsCorrectly
-  // Parse_InvalidFormat_ThrowsException
-}
-```
+Use `MethodName_Scenario_ExpectedOutcome`, for example `AddDays_PositiveValue_AddsCorrectly`.
 
 **Test Structure (AAA Pattern):**
 ```csharp
-[Test]
-public void Method_Scenario_Outcome()
+[Fact]
+public void AddDays_OneDay_AdvancesToSecondDay()
 {
   // Arrange - Set up test data
   KurdishDate date = new KurdishDate(2725, 1, 1);
@@ -434,27 +428,29 @@ public void Method_Scenario_Outcome()
   KurdishDate result = date.AddDays(1);
   
   // Assert - Verify the outcome
-  Assert.AreEqual(2, result.Day);
+  Assert.Equal(2, result.Day);
 }
 ```
 
 ### Test Categories
 
-Use test categories for organisation:
+Use xUnit traits to group related tests. Run tests marked with the conversion trait using `dotnet test --filter "Category=Conversion"`.
 
 ```csharp
-[Test]
-[Category("Conversion")]
+[Fact]
+[Trait("Category", "Conversion")]
 public void ToDateTime_Newroz_ConvertsToMarch21()
 {
-  // Test implementation
+  Assert.Equal(new DateTime(2025, 3, 21), new KurdishDate(2725, 1, 1).ToDateTime());
 }
 
-[Test]
-[Category("Astronomical")]
+[Fact]
+[Trait("Category", "Astronomical")]
 public void CalculateEquinox_2025_WithinOneMinute()
 {
-  // Test implementation
+  var expected = new DateTime(2025, 3, 20, 9, 2, 0, DateTimeKind.Utc);
+  var actual = KurdishAstronomicalDate.GetEquinoxMomentUtc(2725);
+  Assert.InRange((actual - expected).Duration().TotalSeconds, 0, 60);
 }
 ```
 
