@@ -22,7 +22,7 @@ Found a bug? Please report it via GitHub Issues:
 
 **Example:**
 ```
-**Version**: 1.0.0
+**Version**: 1.1.0
 **Environment**: .NET 10.0, Ubuntu 22.04
 
 **Code**:

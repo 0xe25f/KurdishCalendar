@@ -15,6 +15,28 @@ Complete guide to formatting and parsing Kurdish dates.
 4. [Date Parsing](#date-parsing)
 5. [Round-Trip Conversion](#round-trip-conversion)
 
+## Choosing the calendar
+
+Gregorian dialects display and parse Gregorian year, month and day components, including numeric dates. The other dialects use Kurdish components. Weekdays use the same translation for both calendars.
+
+```csharp
+var date = new KurdishDate(2725, 1, 15);
+var dialect = KurdishDialect.SoraniGregorianLatin;
+string display = date.ToString("D", dialect); // 4 Nîsan 2025
+var parsed = KurdishDate.Parse(display, dialect); // 15/01/2725
+```
+
+Astronomical parsing validates the date at the supplied longitude. At Erbil, `30/12/2722` is a valid astronomical date and `30/12/2723` fails. `TryParse` returns `false` and the default value on invalid input.
+
+For Gregorian years 1–31, use `yyyy` to distinguish the year from the day. The parser recognises a four-digit field in either position, including Arabic-Indic digits. When both values are unpadded and could be days, the parser assumes day first for Latin script and year first for Arabic script. The Kurdish date types’ Gregorian `d` and `D` formats and the standalone Sorani and Kurmanji `FormatShort` and `FormatLong` methods always use four-digit years. Overriding the text direction changes the field order and preserves that padding.
+
+```csharp
+var early = KurdishDate.Parse("0010-03-15", KurdishDialect.SoraniGregorianLatin);
+Console.WriteLine(early.ToDateTime().ToString("yyyy-MM-dd")); // 0010-03-15
+```
+
+Custom tokens are processed once. Consecutive quotes and escapes are consumed in a single pass. Quoted text and letters inside month names are preserved. With an Arabic script, `dd/MM/yy` formats day 2 of month 1 in year 2705 as `٠٢/٠١/٠٥`.
+
 ## Date Formatting
 
 ### Standard Format Specifiers
@@ -94,7 +116,7 @@ Console.WriteLine(date.ToString("D", KurdishDialect.SoraniLatin));
 
 // Sorani Arabic
 Console.WriteLine(date.ToString("D", KurdishDialect.SoraniArabic));
-// Output: "١ خاکەلێوە ٢٧٢٥"
+// Output: "٢٧٢٥ خاکەلێوە ١"
 
 // Kurmanji Latin
 Console.WriteLine(date.ToString("D", KurdishDialect.KurmanjiLatin));
@@ -102,7 +124,7 @@ Console.WriteLine(date.ToString("D", KurdishDialect.KurmanjiLatin));
 
 // Kurmanji Arabic
 Console.WriteLine(date.ToString("D", KurdishDialect.KurmanjiArabic));
-// Output: "١ خاکەلێوە ٢٧٢٥"
+// Output: "٢٧٢٥ خاکەلێوە ١"
 
 // Hawrami Latin
 Console.WriteLine(date.ToString("D", KurdishDialect.HawramiLatin));
@@ -110,12 +132,12 @@ Console.WriteLine(date.ToString("D", KurdishDialect.HawramiLatin));
 
 // Hawrami Arabic
 Console.WriteLine(date.ToString("D", KurdishDialect.HawramiArabic));
-// Output: "١ نەوروز ٢٧٢٥"
+// Output: "٢٧٢٥ نەورۆز ١"
 ```
 
 ### Arabic Script Formatting
 
-Arabic script uses Eastern Arabic-Indic numerals (٠-٩):
+Arabic script uses Arabic-Indic numerals (٠-٩):
 
 ```csharp
 KurdishDate date = new KurdishDate(2725, 6, 15);
@@ -126,7 +148,7 @@ string formatted = date.ToString("dd MMMM yyyy", KurdishDialect.SoraniArabic);
 
 // Short format
 string shortFormat = date.ToString("d", KurdishDialect.SoraniArabic);
-// Output: "١٥/٠٦/٢٧٢٥"
+// Output: "٢٧٢٥/٦/١٥"
 ```
 
 **Eastern Arabic-Indic Numerals:**
@@ -185,7 +207,7 @@ string format3 = date.ToString(@"yyyy\-MM\-dd", KurdishDialect.SoraniLatin);
 Text direction is determined by script:
 
 - **Latin script**: Left-to-Right (LTR)
-- **Arabic script**: Right-to-Left (RTL) for long format, LTR for numeric format
+- **Arabic script**: Right-to-left (RTL) for both long and short standard dates
 
 ```csharp
 KurdishDate date = new KurdishDate(2725, 6, 15);
@@ -198,9 +220,9 @@ string latin = date.ToString("D", KurdishDialect.SoraniLatin);
 string arabic = date.ToString("D", KurdishDialect.SoraniArabic);
 // Output: "٢٧٢٥ خەرمانان ١٥"
 
-// Numeric format is always LTR: day/month/year
+// Short numeric dates follow the script direction
 string numericArabic = date.ToString("d", KurdishDialect.SoraniArabic);
-// Output: "١٥/٠٦/٢٧٢٥"
+// Output: "٢٧٢٥/٦/١٥"
 ```
 
 ### Overriding Text Direction
@@ -254,7 +276,7 @@ KurdishDate date5 = KurdishDate.Parse("2725 Xermanan 15", KurdishDialect.SoraniL
 
 ### Arabic Script Parsing
 
-Arabic script uses Eastern Arabic-Indic numerals:
+Arabic script uses Arabic-Indic numerals:
 
 ```csharp
 // Numeric format (RTL: year/month/day for Arabic)
@@ -268,7 +290,7 @@ KurdishDate date3 = KurdishDate.Parse("٢٧٢٥ خەرمانان ١٥", KurdishD
 ```
 
 **Automatic Numeral Conversion:**
-The parser automatically converts Eastern Arabic-Indic numerals to Western numerals:
+The parser automatically converts Arabic-Indic numerals to Western numerals:
 - ٠→0, ١→1, ٢→2, ٣→3, ٤→4
 - ٥→5, ٦→6, ٧→7, ٨→8, ٩→9
 
@@ -319,7 +341,7 @@ KurdishDate date2 = KurdishDate.Parse(
 
 // Arabic script
 KurdishDate date3 = KurdishDate.Parse(
-  "١٥ کانونی دووەم ٢٠٢٥",
+  "١٥ كانونى دووەم ٢٠٢٥",
   KurdishDialect.SoraniGregorianArabic
 );
 ```

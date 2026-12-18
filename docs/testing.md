@@ -5,14 +5,19 @@ title: Kurdish Calendar - Testing
 
 # Testing
 
-Guide to testing, validation, and accuracy guarantees for the Kurdish Calendar library.
+Guide to testing, validation and timing accuracy for the Kurdish Calendar library.
+
+## Regression checks in 1.1.0
+
+Run `dotnet test KurdishCalendar.sln -c Release` with the .NET 10 SDK. The xUnit suite covers 400 simplified year boundaries, parallel cache access and invalidation, astronomical leap-day parsing, Gregorian conversions, equality in sets, weekday names, token replacement, Arabic-Indic padding and extreme month offsets. Equinox tests cover the polynomial boundaries, leap seconds and a longitude where the time correction changes the day.
+
+`GregorianCompatibilityTests` checks years 1–31, script validation and Sorani abbreviations. It round-trips standalone Sorani and Kurmanji short and long dates through both calendars with right-to-left Latin and left-to-right Arabic text. It measures managed allocations for 4,096 repeated quotes or backslashes, allowing space for both output strings and their builders. `MonthAndNumberTests` checks zero shifts, year 10699 crossings, month-end clamping, offset limits and integer overflow.
 
 ## Test Coverage
 
 ### Test Statistics
 
-- **Total Tests**: 150+ unit tests
-- **Code Coverage**: >95%
+- **Total Tests**: 499 unit tests
 - **Validated Range**: Years 2000-2030 (astronomical)
 - **Tested Dialects**: All 10 combinations
 
@@ -40,15 +45,15 @@ Guide to testing, validation, and accuracy guarantees for the Kurdish Calendar l
 
 **Validation Range:**
 - Years 2000-2030 tested against published ephemeris data
-- Accuracy: ±1 minute for years 1800-2200
+- Accuracy: within one minute of the reference times for 2000–2030
 
 **Example Validation:**
 ```
 Year | Published Equinox (UTC)  | Calculated Equinox (UTC) | Difference
 -----|--------------------------|--------------------------|------------
-2020 | 2020-03-20 03:50:00      | 2020-03-20 03:50:23      | +23 seconds
-2025 | 2025-03-20 09:01:00      | 2025-03-20 09:01:18      | +18 seconds
-2030 | 2030-03-20 14:51:00      | 2030-03-20 14:51:12      | +12 seconds
+2020 | 2020-03-20 03:50:00      | 2020-03-20 03:50:00      |   0 seconds
+2025 | 2025-03-20 09:02:00      | 2025-03-20 09:01:36      | -24 seconds
+2030 | 2030-03-20 13:51:00      | 2030-03-20 13:51:46      | +46 seconds
 ```
 
 ### Round-Trip Conversion
@@ -76,19 +81,13 @@ public void RoundTripConversion_MaintainsDate()
 ### Leap Year Validation
 
 ```csharp
-[Test]
-public void LeapYear_SimplifiedMethod_FollowsPattern()
+[Fact]
+public void SimplifiedYearsIncludeTheFollowingFebruary()
 {
-  // 33-year cycle: years 1, 5, 9, 13, 17, 22, 26, 30
-  int[] expectedLeapYears = { 1, 5, 9, 13, 17, 22, 26, 30 };
-  
-  for (int cycleYear = 1; cycleYear <= 33; cycleYear++)
+  for (int year = 2700; year < 3100; year++)
   {
-    int testYear = 2700 + cycleYear;
-    var date = new KurdishDate(testYear, 1, 1);
-    
-    bool expected = expectedLeapYears.Contains(cycleYear);
-    Assert.AreEqual(expected, date.IsLeapYear);
+    var date = new KurdishDate(year, 1, 1);
+    Assert.Equal(DateTime.IsLeapYear(year - 699), date.IsLeapYear);
   }
 }
 ```
@@ -100,7 +99,7 @@ public void LeapYear_SimplifiedMethod_FollowsPattern()
 ✅ **Guaranteed Accurate For:**
 - Date arithmetic (adding/subtracting days, months, years)
 - Round-trip conversions (Kurdish ↔ Gregorian)
-- Leap year pattern (33-year cycle)
+- Leap year pattern (21 March starts)
 - Internal consistency
 
 ⚠️ **Known Limitations:**
@@ -111,7 +110,7 @@ public void LeapYear_SimplifiedMethod_FollowsPattern()
 ### Astronomical Dates (KurdishAstronomicalDate)
 
 ✅ **Guaranteed Accurate For:**
-- Equinox timing: ±1 minute (years 1800-2200)
+- Equinox timing: one-minute tolerance for 2000–2030
 - Validated years: 2000-2030 (tested against published data)
 - Longitude-based date determination
 - Astronomical leap year calculation
@@ -158,8 +157,8 @@ dotnet test
 **Expected Output:**
 ```
 Starting test execution, please wait...
-Total tests: 150+
-Passed: 150+
+Total tests: 499
+Passed: 499
 Failed: 0
 Skipped: 0
 Total time: ~2.5 seconds
@@ -335,17 +334,12 @@ public void TryParse_InvalidFormat_ReturnsFalse()
 ### Astronomical Tests
 
 ```csharp
-[Test]
+[Fact]
 public void AstronomicalDate_2025Equinox_WithinOneMinute()
 {
-  // Fred Espenak's published value: 2025-03-20 09:01:00 UTC
-  DateTime expected = new DateTime(2025, 3, 20, 9, 1, 0, DateTimeKind.Utc);
-  
-  var newroz = KurdishAstronomicalDate.FromUtc(2725, 1, 1);
-  DateTime calculated = newroz.ToDateTime();
-  
-  TimeSpan difference = (calculated - expected).Duration();
-  Assert.IsTrue(difference.TotalMinutes <= 1.0);
+  var expected = new DateTime(2025, 3, 20, 9, 2, 0, DateTimeKind.Utc);
+  var calculated = KurdishAstronomicalDate.GetEquinoxMomentUtc(2725);
+  Assert.InRange((calculated - expected).Duration().TotalSeconds, 0, 60);
 }
 
 [Test]
@@ -443,10 +437,10 @@ public void LastDayOfYear_NonLeap()
 [Test]
 public void LastDayOfYear_Leap()
 {
-  var date = new KurdishDate(2725, 12, 30); // Leap year
+  var date = new KurdishDate(2727, 12, 30); // Leap year
   var nextDay = date.AddDays(1);
   
-  Assert.AreEqual(2726, nextDay.Year);
+  Assert.AreEqual(2728, nextDay.Year);
   Assert.AreEqual(1, nextDay.Month);
   Assert.AreEqual(1, nextDay.Day);
 }
@@ -495,7 +489,7 @@ When reporting bugs, please include:
 
 **Example:**
 
-* **Version**: 1.0.0
+* **Version**: 1.1.0
 * **Environment**: .NET 10.0, Windows 11
 
 **Code**:

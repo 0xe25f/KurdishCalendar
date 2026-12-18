@@ -38,23 +38,18 @@ The Kurdish Calendar library provides two calendar types:
 ### Accuracy
 
 - **Algorithm**: Jean Meeus "Astronomical Algorithms" (1998), Chapter 27
-- **Precision**: ±1 minute for years 1800-2200
+- **Precision**: within one minute of the reference times for 2000–2030
 - **Validation**: Tested against Fred Espenak's ephemeris data (2000-2030)
 
-### How It Works
+### How it works
 
-1. Calculates precise UTC moment of spring equinox using all 24 periodic terms
-2. Adjusts for geographic longitude (each 15° = 1 hour)
-3. Determines local date when equinox occurs
-4. Uses this date as Nowruz (1st of Xakelêwe)
+The [Meeus equinox formula](https://auass.com/wp-content/uploads/2021/01/Astronomical-Algorithms.pdf#page=186) gives a Julian Ephemeris Day in Terrestrial Time. The calculation uses the early polynomial before Gregorian year 1000 and the modern polynomial thereafter. Dates use the proleptic Gregorian calendar throughout.
 
-**Example:**
-```
-2025 Spring Equinox: 2025-03-20 09:01:00 UTC
-At Erbil (44.0°E):   2025-03-20 12:01:00 local → Nowruz falls on 20 March
-At Tehran (52.5°E):  2025-03-20 12:31:00 local → Nowruz falls on 20 March
-At London (0.0°E):   2025-03-20 09:01:00 local → Nowruz falls on 20 March
-```
+For March 1972–2026 the library subtracts 32.184 seconds plus the [US Naval Observatory TAI–UTC offset](https://maia.usno.navy.mil/ser7/tai-utc.dat). Outside that interval it estimates Universal Time using the [Espenak–Meeus ΔT polynomials](https://eclipse.gsfc.nasa.gov/SEhelp/deltatpoly2004.html). Future leap seconds are unknown. Historical and projected times are approximations.
+
+The library adds four minutes per degree east to find the local mean solar time. The local calendar day containing the equinox becomes Newroz. Civil time zones and daylight saving rules do not enter this calculation.
+
+For 20 March 2025 the calculation gives approximately 09:01:36 UTC, 11:57:36 at Erbil longitude and 12:31:36 at Tehran longitude.
 
 ## Creating Astronomical Dates
 
@@ -117,23 +112,13 @@ var date2 = KurdishAstronomicalDate.FromDateTime(gregorian, 52.5); // Tehran
 
 ### Why Longitude Matters
 
-The spring equinox occurs at a specific UTC moment, but the calendar date depends on local time zone:
+The same instant can fall on two different calendar days.
 
 ```csharp
-// Same Kurdish date, different longitudes
-var newroz2726Erbil = KurdishAstronomicalDate.FromErbil(2726, 1, 1);
-var newroz2726Tehran = KurdishAstronomicalDate.FromTehran(2726, 1, 1);
-
-Console.WriteLine($"Erbil:  {newroz2726Erbil.ToDateTime():yyyy-MM-dd HH:mm:ss} UTC");
-Console.WriteLine($"Tehran: {newroz2726Tehran.ToDateTime():yyyy-MM-dd HH:mm:ss} UTC");
-
-// Might output:
-// Erbil:  2026-03-20 12:46:00 UTC
-// Tehran: 2026-03-20 12:46:00 UTC (same equinox moment)
-
-// But the Gregorian date at each location might differ
-var gregorianErbil = newroz2726Erbil.ToDateTime().Date;
-var gregorianTehran = newroz2726Tehran.ToDateTime().Date;
+var erbil = KurdishAstronomicalDate.FromErbil(2725, 1, 1);
+var west = KurdishAstronomicalDate.FromLongitude(2725, 1, 1, -150);
+Console.WriteLine(erbil.ToDateTime().ToString("yyyy-MM-dd")); // 2025-03-20
+Console.WriteLine(west.ToDateTime().ToString("yyyy-MM-dd"));  // 2025-03-19
 ```
 
 ### Longitude Values for Major Cities
@@ -151,12 +136,10 @@ var gregorianTehran = newroz2726Tehran.ToDateTime().Date;
 
 ### Simplified Method (KurdishDate)
 
-Uses a 33-year cycle with leap years at specific positions:
-- Years 1, 5, 9, 13, 17, 22, 26, 30 in each 33-year cycle
+Each year begins on 21 March. Year 2727 contains 29 February 2028 and ends on 20 March 2028, so it has 366 days. The usual Gregorian century exceptions apply.
 
 ```csharp
-KurdishDate date = new KurdishDate(2725, 1, 1);
-bool isLeap = date.IsLeapYear;  // Uses 33-year cycle
+bool isLeap = new KurdishDate(2727, 1, 1).IsLeapYear; // true
 ```
 
 ### Astronomical Method (KurdishAstronomicalDate)
@@ -195,36 +178,15 @@ Console.WriteLine($"Astronomical:  {astronomicalLeap}");
 // Usually match, but can differ in edge cases
 ```
 
-## Finding Exact Equinox Moments
+## Finding equinox moments
 
-### Get Equinox DateTime
-
-```csharp
-// The astronomical date represents Nowruz (1st Xakelêwe)
-KurdishAstronomicalDate newroz2726 = KurdishAstronomicalDate.FromErbil(2726, 1, 1);
-
-// Get the exact UTC moment of the spring equinox
-DateTime equinoxMoment = newroz2726.ToDateTime();
-
-Console.WriteLine($"Newroz 2726 (spring equinox) occurs at:");
-Console.WriteLine($"UTC:   {equinoxMoment:yyyy-MM-dd HH:mm:ss}");
-Console.WriteLine($"Local: {equinoxMoment.AddHours(44.0/15.0):yyyy-MM-dd HH:mm:ss}");
-
-// Example output:
-// UTC:   2026-03-20 12:46:23
-// Local: 2026-03-20 15:42:23 (at Erbil longitude)
-```
-
-### Equinox for Multiple Years
+`ToDateTime()` returns midnight on the Gregorian date. To obtain the estimated time of the equinox, pass the Kurdish year to the static methods.
 
 ```csharp
-for (int year = 2720; year <= 2730; year++)
-{
-  KurdishAstronomicalDate newroz = KurdishAstronomicalDate.FromErbil(year, 1, 1);
-  DateTime equinox = newroz.ToDateTime();
-  
-  Console.WriteLine($"Year {year}: {equinox:yyyy-MM-dd HH:mm:ss} UTC");
-}
+DateTime utc = KurdishAstronomicalDate.GetEquinoxMomentUtc(2726);
+DateTime erbil = KurdishAstronomicalDate.GetEquinoxMoment(2726, 44.0);
+Console.WriteLine(utc.ToString("yyyy-MM-dd HH:mm:ss"));   // 2026-03-20 14:45:35
+Console.WriteLine(erbil.ToString("yyyy-MM-dd HH:mm:ss")); // 2026-03-20 17:41:35
 ```
 
 ## Converting Between Types
@@ -254,7 +216,7 @@ KurdishAstronomicalDate astro3 = simplified.ToAstronomical(52.5); // Tehran
 KurdishAstronomicalDate astro = KurdishAstronomicalDate.FromErbil(2725, 1, 1);
 
 // Lossless conversion (keeps same Y/M/D values)
-KurdishDate simplified1 = astro.ToStandardDate();
+KurdishDate simplified1 = astro.ToSimplifiedDate();
 Console.WriteLine($"Lossless: {simplified1.Year}/{simplified1.Month}/{simplified1.Day}");
 // Output: "Lossless: 2725/1/1"
 
@@ -285,27 +247,11 @@ Console.WriteLine($"Astronomical Nowruz 2725: {gregorianAstro:yyyy-MM-dd}");
 
 ### Caching
 
-Astronomical calculations are cached automatically:
+The concurrent cache shares each Gregorian year's UTC estimate across all longitudes. Clearing the cache during a calculation is safe. A calculation in progress can repopulate it.
 
 ```csharp
-// First call calculates and caches
-var date1 = KurdishAstronomicalDate.FromErbil(2725, 1, 1);  // ~50μs
-
-// Subsequent calls use cache
-var date2 = KurdishAstronomicalDate.FromErbil(2725, 1, 1);  // ~0.1μs
-var date3 = KurdishAstronomicalDate.FromErbil(2725, 6, 15); // ~0.1μs (same year)
-```
-
-### Clearing Cache
-
-For testing or long-running applications:
-
-```csharp
-// Clear entire cache
+KurdishAstronomicalDate.ClearEquinoxCache(2025); // Gregorian year for Kurdish 2725
 KurdishAstronomicalDate.ClearEquinoxCache();
-
-// Clear specific year
-KurdishAstronomicalDate.ClearEquinoxCache(2725);
 ```
 
 ### Performance Comparison
@@ -318,35 +264,9 @@ KurdishAstronomicalDate.ClearEquinoxCache(2725);
 
 ## Validation and Accuracy
 
-### Validation Method
+The regression suite compares 2000–2030 against [Fred Espenak’s tables](https://www.astropixels.com/ephemeris/soleq2001.html) with a one-minute tolerance. Those results do not establish a bound for other years. Close to midnight a small difference can affect the local day.
 
-Astronomical calculations validated against Fred Espenak's ephemeris data:
-
-**Source:** www.Astropixels.com/ephemeris/soleq2001.html
-
-**Validation Range:** Years 2000-2030
-
-**Accuracy:** ±1 minute for years 1800-2200
-
-### Example Validation
-
-```csharp
-// Known equinox from Fred Espenak's tables
-// 2025 March Equinox: 2025-03-20 09:01:00 UTC
-
-KurdishAstronomicalDate newroz2725 = KurdishAstronomicalDate.FromUtc(2725, 1, 1);
-DateTime calculated = newroz2725.ToDateTime();
-
-Console.WriteLine($"Calculated: {calculated:yyyy-MM-dd HH:mm:ss}");
-// Output: "Calculated: 2025-03-20 09:01:00" (within ±1 minute)
-```
-
-### Limitations
-
-1. **Historical dates before 1800 CE**: Calculated but not validated
-2. **Future dates after 2200 CE**: Accuracy degrades slightly
-3. **Longitude precision**: Use at least 4 decimal places for city-level accuracy
-4. **Time zones**: Library returns UTC; convert to local time as needed
+Astronomical dates support Kurdish years 701–3700, corresponding to equinox years 1–3000. The calculation extrapolates one additional start internally to determine the length of the last year. Unsupported years raise `ArgumentOutOfRangeException`.
 
 ## Practical Examples
 
@@ -358,12 +278,9 @@ public class NewrozPlanner
   public void PlanNewrozCelebration(int year, double longitude)
   {
     var newroz = KurdishAstronomicalDate.FromLongitude(year, 1, 1, longitude);
-    DateTime equinoxUtc = newroz.ToDateTime();
-    
-    // Convert to local time
-    double hoursOffset = longitude / 15.0;
-    DateTime localEquinox = equinoxUtc.AddHours(hoursOffset);
-    
+    DateTime equinoxUtc = KurdishAstronomicalDate.GetEquinoxMomentUtc(year);
+    DateTime localEquinox = KurdishAstronomicalDate.GetEquinoxMoment(year, longitude);
+
     Console.WriteLine($"Newroz {year} Astronomical Details:");
     Console.WriteLine($"Spring Equinox (UTC): {equinoxUtc:yyyy-MM-dd HH:mm:ss}");
     Console.WriteLine($"Local Time: {localEquinox:yyyy-MM-dd HH:mm:ss}");

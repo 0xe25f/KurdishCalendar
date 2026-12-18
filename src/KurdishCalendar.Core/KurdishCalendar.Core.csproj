@@ -10,7 +10,7 @@
 
     <!-- Package Information -->
     <PackageId>KurdishCalendar.Core</PackageId>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Authors>Agent 57951</Authors>
     <Product>Kurdish Calendar Library</Product>
     <Description>A reusable .NET library for Kurdish calendar date handling, conversion, and formatting with support for Sorani, Kurmanji, and Hawrami dialects in both Latin and Arabic scripts. Includes simplified and astronomical calculations for maximum accuracy.</Description>
@@ -21,7 +21,7 @@
     <RepositoryType>git</RepositoryType>
     <PackageTags>kurdish;calendar;date;sorani;kurmanji;hawrami;nowruz;solar-hijri;hijri;kurdistan;erbil;astronomy;gregorian;astronomical;nowruz;newroz;equinox</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageReleaseNotes>Initial release with support for Sorani, Kurmanji, and Hawrami dialects in both Latin and Arabic scripts. Includes simplified and astronomical date calculations.</PackageReleaseNotes>
+    <PackageReleaseNotes>Corrects Newroz boundaries, astronomical parsing and time conversion, concurrent caching, equality, Gregorian formatting, early-year parsing, script validation and month arithmetic. See CHANGELOG.md for compatibility notes.</PackageReleaseNotes>
 
     <!-- Optional: Icon -->
     <PackageIcon>icon.png</PackageIcon>

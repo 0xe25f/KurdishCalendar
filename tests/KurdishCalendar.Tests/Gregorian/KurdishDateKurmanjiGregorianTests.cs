@@ -10,38 +10,35 @@ namespace KurdishCalendar.Tests
     public void ToString_KurmanjiGregorianLatin_ReturnsFormattedDate()
     {
       // Arrange
-      KurdishDate date = new KurdishDate(2725, 1, 15); // 15th Xakelêwe 2725
+      KurdishDate date = new KurdishDate(new DateTime(2025, 1, 15));
 
       // Act
       string result = date.ToString("D", KurdishDialect.KurmanjiGregorianLatin);
 
       // Assert
-      // Note: KurdishDate uses traditional Kurdish calendar months (Xakelêwe, Gulan, etc.)
-      // KurmanjiGregorianLatin is a dialect option, but the month names come from the calendar system
-      // This test verifies the dialect formatting works
       Assert.Contains("15", result);
-      Assert.Contains("2725", result);
+      Assert.Contains("2025", result);
     }
 
     [Fact]
     public void ToString_KurmanjiGregorianArabic_ReturnsArabicFormattedDate()
     {
       // Arrange
-      KurdishDate date = new KurdishDate(2725, 1, 15);
+      KurdishDate date = new KurdishDate(new DateTime(2025, 1, 15));
 
       // Act
       string result = date.ToString("D", KurdishDialect.KurmanjiGregorianArabic);
 
       // Assert - Should use Arabic-Indic numerals
       Assert.Contains("١٥", result); // 15 in Arabic-Indic
-      Assert.Contains("٢٧٢٥", result); // 2725 in Arabic-Indic
+      Assert.Contains("٢٠٢٥", result); // 2025 in Arabic-Indic
     }
 
     [Fact]
     public void ToString_ShortFormat_KurmanjiGregorianLatin_ReturnsNumericDate()
     {
       // Arrange
-      KurdishDate date = new KurdishDate(2725, 12, 25);
+      KurdishDate date = new KurdishDate(new DateTime(2025, 12, 25));
 
       // Act
       string result = date.ToString("d", KurdishDialect.KurmanjiGregorianLatin);
@@ -54,7 +51,7 @@ namespace KurdishCalendar.Tests
     public void ToString_ShortFormat_KurmanjiGregorianArabic_ReturnsArabicNumericDate()
     {
       // Arrange
-      KurdishDate date = new KurdishDate(2725, 12, 25);
+      KurdishDate date = new KurdishDate(new DateTime(2025, 12, 25));
 
       // Act
       string result = date.ToString("d", KurdishDialect.KurmanjiGregorianArabic);
@@ -62,21 +59,21 @@ namespace KurdishCalendar.Tests
       // Assert
       Assert.Contains("/", result);
       Assert.Contains("٢٥", result); // Day or month
-      Assert.Contains("٢٧٢٥", result); // Year
+      Assert.Contains("٢٠٢٥", result); // Year
     }
 
     [Fact]
     public void ToString_CustomFormat_KurmanjiGregorianLatin_ReturnsFormattedDate()
     {
       // Arrange
-      KurdishDate date = new KurdishDate(2725, 6, 15);
+      KurdishDate date = new KurdishDate(new DateTime(2025, 6, 15));
 
       // Act
       string result = date.ToString("dd MMMM yyyy", KurdishDialect.KurmanjiGregorianLatin);
 
       // Assert
       Assert.Contains("15", result);
-      Assert.Contains("2725", result);
+      Assert.Contains("2025", result);
       // KurmanjiGregorianLatin uses Gregorian month names, so month 6 = June = Hezîran
       Assert.Contains("Hezîran", result);
     }
@@ -85,7 +82,7 @@ namespace KurdishCalendar.Tests
     public void ToString_AbbreviatedMonth_KurmanjiGregorianLatin_ReturnsShortMonthName()
     {
       // Arrange
-      KurdishDate date = new KurdishDate(2725, 1, 1);
+      KurdishDate date = new KurdishDate(new DateTime(2025, 1, 1));
 
       // Act
       string result = date.ToString("dd MMM yyyy", KurdishDialect.KurmanjiGregorianLatin);
@@ -93,7 +90,7 @@ namespace KurdishCalendar.Tests
       // Assert
       Assert.Contains("01", result);
       Assert.Contains("Kan Duy", result); // Abbreviated January in Kurmanji Gregorian
-      Assert.Contains("2725", result);
+      Assert.Contains("2025", result);
     }
 
     [Fact]
@@ -111,7 +108,7 @@ namespace KurdishCalendar.Tests
       // Note: Exact month/day depends on astronomical calculation
       // March 21 in Gregorian typically falls around start of Kurdish year
       Assert.True(kurdish.Month >= 1 && kurdish.Month <= 2);
-      Assert.Contains("2725", formatted);
+      Assert.Contains("2025", formatted);
     }
 
     [Fact]

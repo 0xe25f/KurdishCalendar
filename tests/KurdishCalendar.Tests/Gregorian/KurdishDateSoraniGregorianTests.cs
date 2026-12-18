@@ -10,35 +10,35 @@ namespace KurdishCalendar.Tests
     public void ToString_SoraniGregorianLatin_ReturnsFormattedDate()
     {
       // Arrange
-      KurdishDate date = new KurdishDate(2725, 1, 15); // 15th Xakelêwe 2725
+      KurdishDate date = new KurdishDate(new DateTime(2025, 1, 15));
 
       // Act
       string result = date.ToString("D", KurdishDialect.SoraniGregorianLatin);
 
       // Assert
       Assert.Contains("15", result);
-      Assert.Contains("2725", result);
+      Assert.Contains("2025", result);
     }
 
     [Fact]
     public void ToString_SoraniGregorianArabic_ReturnsArabicFormattedDate()
     {
       // Arrange
-      KurdishDate date = new KurdishDate(2725, 1, 15);
+      KurdishDate date = new KurdishDate(new DateTime(2025, 1, 15));
 
       // Act
       string result = date.ToString("D", KurdishDialect.SoraniGregorianArabic);
 
       // Assert - Should use Arabic-Indic numerals
       Assert.Contains("١٥", result); // 15 in Arabic-Indic
-      Assert.Contains("٢٧٢٥", result); // 2725 in Arabic-Indic
+      Assert.Contains("٢٠٢٥", result); // 2025 in Arabic-Indic
     }
 
     [Fact]
     public void ToString_ShortFormat_SoraniGregorianLatin_ReturnsNumericDate()
     {
       // Arrange
-      KurdishDate date = new KurdishDate(2725, 12, 25);
+      KurdishDate date = new KurdishDate(new DateTime(2025, 12, 25));
 
       // Act
       string result = date.ToString("d", KurdishDialect.SoraniGregorianLatin);
@@ -51,14 +51,14 @@ namespace KurdishCalendar.Tests
     public void ToString_CustomFormat_SoraniGregorianLatin_ReturnsFormattedDate()
     {
       // Arrange
-      KurdishDate date = new KurdishDate(2725, 6, 15);
+      KurdishDate date = new KurdishDate(new DateTime(2025, 6, 15));
 
       // Act
       string result = date.ToString("dd MMMM yyyy", KurdishDialect.SoraniGregorianLatin);
 
       // Assert
       Assert.Contains("15", result);
-      Assert.Contains("2725", result);
+      Assert.Contains("2025", result);
       Assert.Contains("Hûzeyran", result); // Month 6 = June = Hûzeyran in Sorani Gregorian
     }
 
@@ -112,17 +112,15 @@ namespace KurdishCalendar.Tests
     public void CompareDialects_SoraniVsKurmanji_SameCalendarDifferentDialect()
     {
       // Arrange
-      KurdishDate date = new KurdishDate(2725, 1, 1);
+      KurdishDate date = new KurdishDate(new DateTime(2025, 1, 1));
 
       // Act
       string sorani = date.ToString("D", KurdishDialect.SoraniGregorianLatin);
       string kurmanji = date.ToString("D", KurdishDialect.KurmanjiGregorianLatin);
 
       // Assert
-      // Both should format the same date (traditional Kurdish calendar)
-      // Difference is in dialect-specific formatting nuances
-      Assert.Contains("2725", sorani);
-      Assert.Contains("2725", kurmanji);
+      Assert.Contains("2025", sorani);
+      Assert.Contains("2025", kurmanji);
     }
   }
 }

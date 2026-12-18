@@ -189,6 +189,14 @@ namespace KurdishCalendar.Core
     /// </summary>
     public static string GetDayName(DayOfWeek dayOfWeek, KurdishDialect dialect, bool abbreviated = false)
     {
+      dialect = dialect switch
+      {
+        KurdishDialect.SoraniGregorianLatin => KurdishDialect.SoraniLatin,
+        KurdishDialect.SoraniGregorianArabic => KurdishDialect.SoraniArabic,
+        KurdishDialect.KurmanjiGregorianLatin => KurdishDialect.KurmanjiLatin,
+        KurdishDialect.KurmanjiGregorianArabic => KurdishDialect.KurmanjiArabic,
+        _ => dialect
+      };
       return abbreviated
         ? DayNamesByDialect[dialect].AbbreviatedNames[(int)dayOfWeek]
         : DayNamesByDialect[dialect].FullNames[(int)dayOfWeek];
@@ -234,6 +242,17 @@ namespace KurdishCalendar.Core
       }
 
       return arabicNumber;
+    }
+
+    /// <summary>
+    /// Determines if a dialect uses Gregorian month names.
+    /// </summary>
+    internal static bool IsGregorianDialect(KurdishDialect dialect)
+    {
+      return dialect == KurdishDialect.SoraniGregorianLatin ||
+             dialect == KurdishDialect.SoraniGregorianArabic ||
+             dialect == KurdishDialect.KurmanjiGregorianLatin ||
+             dialect == KurdishDialect.KurmanjiGregorianArabic;
     }
 
     private class MonthNames

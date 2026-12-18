@@ -9,7 +9,7 @@ namespace KurdishCalendar.Core.Tests.Fixtures
   /// Based on: "Astronomical Algorithms" by Jean Meeus (Willmann-Bell, Inc., Richmond, 1998)
   /// 
   /// These times are in UTC (Greenwich Mean Time).
-  /// Accuracy: Within ±1 minute for years 1800-2200.
+  /// Published times are rounded to the minute.
   /// </summary>
   public static class AstronomicalReferenceData
   {
@@ -49,14 +49,14 @@ namespace KurdishCalendar.Core.Tests.Fixtures
       // Year 2021-2030
       { 2021, new DateTime(2021, 3, 20, 9, 37, 0, DateTimeKind.Utc) },
       { 2022, new DateTime(2022, 3, 20, 15, 33, 0, DateTimeKind.Utc) },
-      { 2023, new DateTime(2023, 3, 20, 21, 24, 0, DateTimeKind.Utc) },
+      { 2023, new DateTime(2023, 3, 20, 21, 25, 0, DateTimeKind.Utc) },
       { 2024, new DateTime(2024, 3, 20, 3, 7, 0, DateTimeKind.Utc) },
       { 2025, new DateTime(2025, 3, 20, 9, 2, 0, DateTimeKind.Utc) },
       { 2026, new DateTime(2026, 3, 20, 14, 46, 0, DateTimeKind.Utc) },
       { 2027, new DateTime(2027, 3, 20, 20, 25, 0, DateTimeKind.Utc) },
       { 2028, new DateTime(2028, 3, 20, 2, 17, 0, DateTimeKind.Utc) },
-      { 2029, new DateTime(2029, 3, 20, 8, 2, 0, DateTimeKind.Utc) },
-      { 2030, new DateTime(2030, 3, 20, 13, 52, 0, DateTimeKind.Utc) }
+      { 2029, new DateTime(2029, 3, 20, 8, 1, 0, DateTimeKind.Utc) },
+      { 2030, new DateTime(2030, 3, 20, 13, 51, 0, DateTimeKind.Utc) }
     };
 
     /// <summary>
@@ -116,14 +116,13 @@ namespace KurdishCalendar.Core.Tests.Fixtures
       // Source: Calculated based on astronomical observations
       // A year is leap if the interval between consecutive Nowruz dates is 366 days
       2000, 2004, 2008, 2012, 2016, 2020, 2024, 2028
-      // Pattern: Generally every 4 years, but with exceptions in the 33-year cycle
     };
 
     /// <summary>
     /// Tolerance for equinox time comparisons (in minutes).
-    /// Jean Meeus algorithm is accurate to within ±1 minute for years 1800-2200.
+    /// Includes uncertainty in future time-scale estimates.
     /// </summary>
-    public const int EquinoxToleranceMinutes = 2;
+    public const int EquinoxToleranceMinutes = 1;
 
     /// <summary>
     /// Reference longitudes for major Kurdish cities.

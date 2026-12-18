@@ -44,7 +44,7 @@ The Kurdish calendar is a solar calendar based on the Solar Hijri system:
 - **Epoch**: Year 1 ≈ 700 BCE (Median Empire founding)
 - **New Year**: Nowruz (spring equinox, fixed at 21 March in simplified calculation)
 - **12 Months**: First 6 have 31 days, months 7-11 have 30 days, month 12 has 29/30 days
-- **Leap Years**: 33-year cycle (simplified) or astronomical calculation
+- **Leap Years**: the interval between 21 March starts (simplified) or astronomical calculation
 
 ## Key Features
 
@@ -52,13 +52,13 @@ The Kurdish calendar is a solar calendar based on the Solar Hijri system:
 
 **KurdishDate** — Simplified calculation
 - Uses fixed 21 March for Nowruz
-- 33-year leap year cycle
+- Leap years include 29 February
 - Fast and predictable
 - Suitable for 99.9% of applications
 
 **KurdishAstronomicalDate** — Astronomical precision
 - Calculates actual spring equinox using Jean Meeus algorithms
-- Accuracy: ±1 minute for years 1800-2200
+- Accuracy: within one minute of the reference times for 2000–2030
 - Accounts for longitude differences
 - Required for cultural ceremonies, official documents, academic research
 
@@ -130,18 +130,18 @@ Console.WriteLine(gregorian.ToString("yyyy-MM-dd"));
 
 ### Standard Dates
 - Uses fixed 21 March for Nowruz
-- 33-year leap year cycle
+- Leap years include 29 February
 - Validated for internal consistency
 - Fast and predictable
 
 ### Astronomical Dates
 - Jean Meeus algorithms from "Astronomical Algorithms" (1998)
 - Validated against Fred Espenak's ephemeris data (years 2000-2030)
-- Accuracy: ±1 minute for years 1800-2200
+- Accuracy: within one minute of the reference times for 2000–2030
 - Accounts for longitude differences
 
 ### Test Coverage
-- 150+ unit tests
+- 499 unit tests
 - All dialect/script combinations tested
 - Edge cases and boundaries covered
 - Round-trip conversion verification

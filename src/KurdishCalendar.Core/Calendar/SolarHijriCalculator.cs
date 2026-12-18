@@ -13,6 +13,25 @@ namespace KurdishCalendar.Core
     // So 2025 CE = 2725 Kurdish
     private const int KurdishEpochOffset = 700;
 
+    internal static (int Year, int Month) ShiftMonth(int year, int month, int months)
+    {
+      // Bound the offset separately from the year. A simplified date can be
+      // represented even when its Gregorian equivalent is outside DateTime.
+      if (months is < -120000 or > 120000)
+      {
+        throw new ArgumentOutOfRangeException(nameof(months));
+      }
+
+      // Use a zero-based month index so that subtraction across January is exact.
+      long index = (year - 1L) * 12 + month - 1 + months;
+      if (index < 0 || index >= int.MaxValue * 12L)
+      {
+        throw new ArgumentOutOfRangeException(nameof(months));
+      }
+
+      return ((int)(index / 12) + 1, (int)(index % 12) + 1);
+    }
+
     private static readonly int[] DaysInMonth = { 31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29 };
 
     /// <summary>
@@ -106,15 +125,13 @@ namespace KurdishCalendar.Core
     }
 
     /// <summary>
-    /// Determines whether a given year is a leap year using the 33-year cycle.
+    /// Determines whether a given year is a leap year between two fixed March starts.
     /// </summary>
     public static bool IsLeapYear(int year)
     {
-      // 33-year cycle pattern: leap years at positions 1, 5, 9, 13, 17, 22, 26, 30
-      int cycleYear = ((year - 1) % 33) + 1;
-
-      return cycleYear == 1 || cycleYear == 5 || cycleYear == 9 || cycleYear == 13 ||
-             cycleYear == 17 || cycleYear == 22 || cycleYear == 26 || cycleYear == 30;
+      // The only possible leap day falls in the following Gregorian year.
+      int februaryYear = year - KurdishEpochOffset + 1;
+      return februaryYear % 4 == 0 && (februaryYear % 100 != 0 || februaryYear % 400 == 0);
     }
 
     /// <summary>

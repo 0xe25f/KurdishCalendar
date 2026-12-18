@@ -7,6 +7,15 @@ title: Kurdish Calendar - API Reference
 
 Complete API documentation for Kurdish Calendar library.
 
+## Calendar behaviour in 1.1.0
+
+- Standalone Sorani and Kurmanji `FormatShort` and `FormatLong` use four-digit Gregorian years for both text directions. Latin uses `0` for padding and Arabic uses `٠`.
+- Simplified years begin on 21 March. Month 12 has 30 days when the following February has 29 days.
+- Astronomical dates support Kurdish years 701–3700. `GetEquinoxMomentUtc(year)` estimates the UTC instant. `GetEquinoxMoment(year, longitudeDegrees)` returns local mean solar time with `DateTimeKind.Unspecified`.
+- `AddMonths` clamps the day to the last day of the target month. The offset must be between −120,000 and 120,000 inclusive. The resulting year must fit the chosen calendar.
+- Concrete astronomical values compare year, month, day and exact longitude. The `IKurdishDate` interface compares Gregorian days. Both date types use the same hash for a shared day, so a `HashSet<IKurdishDate>` can find equivalent dates across calendars.
+- Component-preserving conversions require a valid date in the target calendar. Use the recalculated conversions to preserve the Gregorian day across different leap years.
+
 ## Table of Contents
 
 1. [Core Types](#core-types)
@@ -234,11 +243,13 @@ public KurdishDate AddMonths(int months)
 ```
 
 **Parameters:**
-- `months` — Number of months to add (can be negative)
+- `months` — A signed offset from −120,000 to 120,000 inclusive, following the [DateTime.AddMonths offset convention](https://learn.microsoft.com/en-us/dotnet/api/system.datetime.addmonths?view=net-10.0).
 
 **Returns:** New KurdishDate
 
-**Notes:** If resulting day exceeds month length, adjusts to last day of month
+The day is clamped to the last day of the target month when necessary. An invalid offset or resulting year raises `ArgumentOutOfRangeException`.
+
+Simplified dates support years 1 through `int.MaxValue` for month arithmetic. For example, adding one month to 29/12/10699 gives 29/01/10700. Adding zero months preserves any constructed date. Gregorian conversion still requires a representable `DateTime`. Astronomical years remain limited to 701–3700.
 
 **Example:**
 ```csharp
@@ -257,7 +268,9 @@ public KurdishDate AddYears(int years)
 
 **Returns:** New KurdishDate
 
-**Notes:** If resulting day exceeds month length, adjusts to last day of month
+The day is clamped to the last day of the target month when necessary. An invalid offset or resulting year raises `ArgumentOutOfRangeException`.
+
+Simplified dates support years 1 through `int.MaxValue` for month arithmetic. For example, adding one month to 29/12/10699 gives 29/01/10700. Adding zero months preserves any constructed date. Gregorian conversion still requires a representable `DateTime`. Astronomical years remain limited to 701–3700.
 
 **Example:**
 ```csharp
@@ -433,23 +446,23 @@ public bool IsLeapYear { get; }
 
 All methods similar to `KurdishDate`, plus:
 
-#### ToStandardDate
+#### ToSimplifiedDate
 
 ```csharp
-public KurdishDate ToStandardDate()
+public KurdishDate ToSimplifiedDate()
 public KurdishDate ToStandardDateRecalculated()
 ```
 
 **Returns:** KurdishDate
 
 **Notes:**
-- `ToStandardDate()` — Lossless conversion
+- `ToSimplifiedDate()` — Lossless conversion
 - `ToStandardDateRecalculated()` — Recalculates via Gregorian
 
 **Example:**
 ```csharp
 KurdishAstronomicalDate astro = KurdishAstronomicalDate.FromErbil(2725, 1, 1);
-KurdishDate standard = astro.ToStandardDate();
+KurdishDate standard = astro.ToSimplifiedDate();
 ```
 
 ### Static Methods
@@ -474,11 +487,11 @@ public static void ClearEquinoxCache()
 public static void ClearEquinoxCache(int year)
 ```
 
-**Notes:** Clears cached equinox calculations for performance or testing
+The optional year is Gregorian. A single entry serves every longitude.
 
 **Example:**
 ```csharp
-KurdishAstronomicalDate.ClearEquinoxCache(2725);
+KurdishAstronomicalDate.ClearEquinoxCache(2025);
 ```
 
 ## KurdishDialect

@@ -205,7 +205,7 @@ var custom = KurdishAstronomicalDate.FromLongitude(2725, 1, 1, 44.3661);
 **EquinoxCalculation.cs** — Finding exact equinox moments
 ```csharp
 KurdishAstronomicalDate newroz = KurdishAstronomicalDate.FromErbil(2726, 1, 1);
-DateTime equinoxMoment = newroz.ToDateTime();
+DateTime equinoxMoment = KurdishAstronomicalDate.GetEquinoxMomentUtc(newroz.Year);
 Console.WriteLine($"Newroz 2726: {equinoxMoment:yyyy-MM-dd HH:mm:ss} UTC");
 ```
 
@@ -344,10 +344,10 @@ dates.Sort();
 
 **LeapYearHandling.cs** — Working with leap years
 ```csharp
-KurdishDate leap = new KurdishDate(2725, 12, 30);    // Leap year
+KurdishDate leap = new KurdishDate(2727, 12, 30);    // Leap year
 KurdishDate nonLeap = new KurdishDate(2724, 12, 29); // Non-leap year
 
-Console.WriteLine($"2725 is leap: {leap.IsLeapYear}");
+Console.WriteLine($"2727 is leap: {leap.IsLeapYear}");
 Console.WriteLine($"2724 is leap: {nonLeap.IsLeapYear}");
 ```
 

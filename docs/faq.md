@@ -46,7 +46,7 @@ The exact date can vary by location due to time zones and longitude.
 
 ### How accurate is the astronomical calculation?
 
-The astronomical calculation is accurate to **±1 minute** for years 1800-2200, validated against published ephemeris data from Fred Espenak (www.Astropixels.com).
+The test suite checks the calculated equinox against published times for 2000–2030 with a one-minute tolerance. See [astronomical calculations](astronomical-calculations.md) for the supported range and time scales.
 
 ### Which dialect should I use?
 
@@ -186,8 +186,9 @@ Common issues:
 
 ### How are leap years determined?
 
-**Simplified (33-year cycle):**
-Leap years occur at positions 1, 5, 9, 13, 17, 22, 26, 30 in each 33-year cycle.
+**Simplified calendar**
+
+A year is leap if it includes 29 February. For instance, year 2727 starts on 21 March 2027 and ends on 20 March 2028.
 
 **Astronomical:**
 Year is leap if there are 366 days between consecutive Nowruz dates.

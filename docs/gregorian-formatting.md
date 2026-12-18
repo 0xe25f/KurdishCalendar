@@ -11,6 +11,20 @@ Guide to formatting Gregorian dates with Kurdish month names.
 
 The Kurdish Calendar library supports formatting Gregorian calendar dates with Kurdish month names in both Sorani and Kurmanji dialects. This is commonly used in Kurdistan Region of Iraq and other Kurdish-speaking areas that use the Gregorian calendar with localised month names.
 
+## Compatibility in 1.1.0
+
+Both Gregorian formatters throw `ArgumentException` for an undefined `ScriptType`, including when the format contains only numbers. Both `FormatShort` and `FormatLong` pad the year to four digits using the selected script. For custom formats, use `yyyy` to preserve the same behaviour.
+
+In the standalone Sorani formatter, `MMM`, `FormatShort` and `GetMonthName` with `abbreviated: true` use the same short names. The Sorani Gregorian Arabic parser accepts both the standalone and culture abbreviations.
+
+| Month | Standalone formatter | KurdishCultureInfo |
+|---|---|---|
+| January | كان | كان٢ |
+| February | شو | شوب |
+| March | ئاد | ئادا |
+
+December remains `كان١` in both sets.
+
 ## Use Cases
 
 ### When to Use Gregorian Formatting
@@ -266,6 +280,20 @@ string arabic = date.ToSoraniGregorianLong(
 ```
 
 ### Overriding Text Direction
+
+For 15 March in year 10, a right-to-left Latin date begins with `0010`. A left-to-right Arabic date ends with `٠٠١٠`. The leading zeroes let the parser identify the year in either position.
+
+```csharp
+var early = new DateTime(10, 3, 15);
+string text = GregorianSoraniFormatter.FormatLong(
+  early,
+  GregorianSoraniFormatter.ScriptType.Latin,
+  KurdishTextDirection.RightToLeft
+);
+// 0010 Adar 15
+var parsed = KurdishDate.Parse(text, KurdishDialect.SoraniGregorianLatin);
+Console.WriteLine(parsed.ToDateTime().ToString("yyyy-MM-dd")); // 0010-03-15
+```
 
 ```csharp
 DateTime date = new DateTime(2025, 5, 15);

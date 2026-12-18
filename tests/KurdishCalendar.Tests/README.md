@@ -4,13 +4,18 @@ Comprehensive test suite for the Kurdish Calendar library.
 
 ## Overview
 
-This project contains 150+ unit tests validating all functionality of the KurdishCalendar.Core library, ensuring accuracy, correctness, and reliability.
+This project contains 499 unit tests validating all functionality of the KurdishCalendar.Core library, ensuring accuracy, correctness, and reliability.
+
+## Regression checks in 1.1.0
+
+Run `dotnet test KurdishCalendar.sln -c Release` with the .NET 10 SDK. The xUnit suite covers 400 simplified year boundaries, parallel cache access and invalidation, astronomical leap-day parsing, Gregorian conversions, equality in sets, weekday names, token replacement, Arabic-Indic padding and extreme month offsets. Equinox tests cover the polynomial boundaries, leap seconds and a longitude where the time correction changes the day.
+
+`GregorianCompatibilityTests` checks years 1–31, script validation and Sorani abbreviations. It round-trips standalone Sorani and Kurmanji short and long dates through both calendars with right-to-left Latin and left-to-right Arabic text. It measures managed allocations for 4,096 repeated quotes or backslashes, allowing space for both output strings and their builders. `MonthAndNumberTests` checks zero shifts, year 10699 crossings, month-end clamping, offset limits and integer overflow.
 
 ## Test Coverage
 
-- **Total Tests**: 150+ unit tests
-- **Code Coverage**: >95%
-- **Test Framework**: NUnit
+- **Total Tests**: 499 unit tests
+- **Test Framework**: xUnit
 - **Validated Range**: Years 2000-2030 (astronomical)
 - **All Dialects**: Sorani, Kurmanji, Hawrami (Latin and Arabic scripts)
 
@@ -182,26 +187,19 @@ public void AddMonths_CrossesYearBoundary()
 ### 4. Leap Year Tests
 
 **LeapYearTests.cs**
-- Simplified leap year pattern (33-year cycle)
+- Simplified leap year pattern (21 March starts)
 - Astronomical leap year calculation
 - Leap year day validation
 - Month 12 day count in leap/non-leap years
 
 ```csharp
-[Test]
-[Category("LeapYear")]
-public void LeapYear_SimplifiedMethod_FollowsPattern()
+[Fact]
+public void SimplifiedYearsIncludeTheFollowingFebruary()
 {
-  // 33-year cycle: years 1, 5, 9, 13, 17, 22, 26, 30
-  int[] expectedLeapYears = { 1, 5, 9, 13, 17, 22, 26, 30 };
-  
-  for (int cycleYear = 1; cycleYear <= 33; cycleYear++)
+  for (int year = 2700; year < 3100; year++)
   {
-    int testYear = 2700 + cycleYear;
-    var date = new KurdishDate(testYear, 1, 1);
-    
-    bool expected = expectedLeapYears.Contains(cycleYear);
-    Assert.AreEqual(expected, date.IsLeapYear);
+    var date = new KurdishDate(year, 1, 1);
+    Assert.Equal(DateTime.IsLeapYear(year - 699), date.IsLeapYear);
   }
 }
 ```
@@ -284,18 +282,12 @@ public void TryParse_InvalidFormat_ReturnsFalse()
 - Equinox caching
 
 ```csharp
-[Test]
-[Category("Astronomical")]
+[Fact]
 public void AstronomicalDate_2025Equinox_WithinOneMinute()
 {
-  // Fred Espenak's published value: 2025-03-20 09:01:00 UTC
-  DateTime expected = new DateTime(2025, 3, 20, 9, 1, 0, DateTimeKind.Utc);
-  
-  var newroz = KurdishAstronomicalDate.FromUtc(2725, 1, 1);
-  DateTime calculated = newroz.ToDateTime();
-  
-  TimeSpan difference = (calculated - expected).Duration();
-  Assert.IsTrue(difference.TotalMinutes <= 1.0);
+  var expected = new DateTime(2025, 3, 20, 9, 2, 0, DateTimeKind.Utc);
+  var calculated = KurdishAstronomicalDate.GetEquinoxMomentUtc(2725);
+  Assert.InRange((calculated - expected).Duration().TotalSeconds, 0, 60);
 }
 
 [Test]
@@ -424,12 +416,12 @@ Tests validated against authoritative sources:
 ```
 Year | Published Equinox (UTC)  | Calculated | Difference
 -----|--------------------------|------------|------------
-2020 | 2020-03-20 03:50:00      | 03:50:23   | +23 seconds
-2025 | 2025-03-20 09:01:00      | 09:01:18   | +18 seconds
-2030 | 2030-03-20 14:51:00      | 14:51:12   | +12 seconds
+2020 | 2020-03-20 03:50:00      | 2020-03-20 03:50:00      |   0 seconds
+2025 | 2025-03-20 09:02:00      | 2025-03-20 09:01:36      | -24 seconds
+2030 | 2030-03-20 13:51:00      | 2030-03-20 13:51:46      | +46 seconds
 ```
 
-All differences are well within the ±1 minute accuracy guarantee.
+All differences are well within the one-minute test tolerance.
 
 ### Linguistic Data
 
@@ -564,7 +556,7 @@ See [CONTRIBUTING.md](../../docs/contributing.md) for full guidelines.
 ## Requirements
 
 - .NET 10.0 SDK or higher
-- NUnit test framework (automatically restored)
+- xUnit test framework (automatically restored)
 
 ## See Also
 

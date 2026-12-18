@@ -1,19 +1,19 @@
 using System;
-using System.Collections.Generic;
+using System.Collections.Concurrent;
 
 namespace KurdishCalendar.Core
 {
   /// <summary>
   /// Calculates the precise spring equinox using astronomical algorithms.
   /// Based on Jean Meeus' "Astronomical Algorithms" (1991/1998).
-  /// Uses all 24 periodic terms for maximum accuracy (Â±1 minute for years 1800-2200).
+  /// Uses all 24 periodic terms for maximum accuracy.
   /// </summary>
   internal static class AstronomicalEquinoxCalculator
   {
     // Cache for calculated equinoxes to improve performance
     // Key: Gregorian year
     // Value: DateTime of equinox in UTC
-    private static readonly Dictionary<int, DateTime> _equinoxCache = new Dictionary<int, DateTime>();
+    private static readonly ConcurrentDictionary<int, DateTime> _equinoxCache = new();
 
     /// <summary>
     /// Clears the entire equinox cache.
@@ -30,7 +30,7 @@ namespace KurdishCalendar.Core
     /// <param name="year">The Gregorian year.</param>
     public static void ClearCache(int year)
     {
-      _equinoxCache.Remove(year);
+      _equinoxCache.TryRemove(year, out _);
     }
 
     /// <summary>
@@ -42,14 +42,7 @@ namespace KurdishCalendar.Core
     /// <returns>The DateTime of the spring equinox in UTC.</returns>
     public static DateTime CalculateSpringEquinox(int gregorianYear)
     {
-      if (_equinoxCache.TryGetValue(gregorianYear, out DateTime cachedEquinox))
-      {
-        return cachedEquinox;
-      }
-
-      DateTime equinox = CalculateEquinoxInternal(gregorianYear);
-      _equinoxCache[gregorianYear] = equinox;
-      return equinox;
+      return _equinoxCache.GetOrAdd(gregorianYear, CalculateEquinoxInternal);
     }
 
     /// <summary>
@@ -61,9 +54,9 @@ namespace KurdishCalendar.Core
     /// <returns>The DateTime of the equinox in local time (DateTimeKind.Unspecified).
     /// The returned time represents the actual moment of the equinox as observed at that longitude.</returns>
     /// <example>
-    /// For 2025, the equinox occurs at approximately 09:07 UTC.
-    /// At Erbil (44°E ≈ UTC+2.93): returns ~2025-03-20 12:00
-    /// At Tehran (52.5°E ≈ UTC+3.5): returns ~2025-03-20 12:37
+    /// For 2025, the equinox occurs at approximately 09:02 UTC.
+    /// At Erbil (44°E ≈ UTC+2.93): returns ~2025-03-20 11:58
+    /// At Tehran (52.5°E ≈ UTC+3.5): returns ~2025-03-20 12:32
     /// </example>
     public static DateTime GetEquinoxMomentLocal(int gregorianYear, double longitudeDegrees)
     {
@@ -108,21 +101,27 @@ namespace KurdishCalendar.Core
     /// <summary>
     /// Internal calculation of the spring equinox using Jean Meeus algorithm.
     /// Uses all 24 periodic terms for maximum accuracy.
-    /// Accurate to within Â±1 minute for years 1800-2200.
+    /// Applies the terrestrial time correction before returning the UTC estimate.
     /// Returns the universal moment of equinox in UTC.
     /// </summary>
     private static DateTime CalculateEquinoxInternal(int year)
     {
       // Jean Meeus algorithm for spring equinox
       // Chapter 27: Equinoxes and Solstices
-      // Table 27.B - All 24 periodic terms
+      // Table 27.C - All 24 periodic terms
 
       // Calculate Julian Ephemeris Day for mean equinox
-      double Y = (year - 2000.0) / 1000.0;
+      // One additional start is needed to determine the length of year 3000.
+      if (year is < 1 or > 3001)
+      {
+        throw new ArgumentOutOfRangeException(nameof(year));
+      }
+
+      double Y = year < 1000 ? year / 1000.0 : (year - 2000.0) / 1000.0;
 
       double JDE0;
 
-      if (year >= 1000 && year < 3000)
+      if (year >= 1000)
       {
         // Formula for years 1000-3000
         JDE0 = 2451623.80984 + 365242.37404 * Y + 0.05169 * Y * Y
@@ -140,7 +139,7 @@ namespace KurdishCalendar.Core
       double W = 35999.373 * T - 2.47;
       double deltaLambda = 1 + 0.0334 * Cos(W) + 0.0007 * Cos(2 * W);
 
-      // Sum of ALL 24 periodic terms from Jean Meeus Table 27.B
+      // Sum of ALL 24 periodic terms from Jean Meeus Table 27.C
       // Format: amplitude * Cos(A + B * T)
       double S = 485 * Cos(324.96 + 1934.136 * T)
                + 203 * Cos(337.23 + 32964.467 * T)
@@ -154,7 +153,7 @@ namespace KurdishCalendar.Core
                + 58 * Cos(119.81 + 33718.147 * T)
                + 52 * Cos(297.17 + 150.678 * T)
                + 50 * Cos(21.02 + 2281.226 * T)
-               // Additional 12 terms for full accuracy (Â±1 minute)
+               // Additional 12 terms for full accuracy
                + 45 * Cos(247.54 + 29929.562 * T)
                + 44 * Cos(325.15 + 31555.956 * T)
                + 29 * Cos(60.93 + 4443.417 * T)
@@ -171,53 +170,8 @@ namespace KurdishCalendar.Core
       // Calculate final JDE (Julian Ephemeris Day)
       double JDE = JDE0 + (0.00001 * S) / deltaLambda;
 
-      // Convert JDE to DateTime
-      DateTime equinoxUtc = JulianDayToDateTime(JDE);
-
-      return equinoxUtc;
-    }
-
-    /// <summary>
-    /// Converts a Julian Day Number to DateTime.
-    /// </summary>
-    private static DateTime JulianDayToDateTime(double julianDay)
-    {
-      // Algorithm from "Astronomical Algorithms" by Jean Meeus
-
-      double Z = Math.Floor(julianDay + 0.5);
-      double F = (julianDay + 0.5) - Z;
-
-      double A;
-      if (Z < 2299161)
-      {
-        A = Z;
-      }
-      else
-      {
-        double alpha = Math.Floor((Z - 1867216.25) / 36524.25);
-        A = Z + 1 + alpha - Math.Floor(alpha / 4);
-      }
-
-      double B = A + 1524;
-      double C = Math.Floor((B - 122.1) / 365.25);
-      double D = Math.Floor(365.25 * C);
-      double E = Math.Floor((B - D) / 30.6001);
-
-      double day = B - D - Math.Floor(30.6001 * E) + F;
-      int month = (int)(E < 14 ? E - 1 : E - 13);
-      int year = (int)(month > 2 ? C - 4716 : C - 4715);
-
-      int dayInt = (int)Math.Floor(day);
-      double timeFraction = day - dayInt;
-
-      int hours = (int)Math.Floor(timeFraction * 24);
-      double minutesDecimal = (timeFraction * 24 - hours) * 60;
-      int minutes = (int)Math.Floor(minutesDecimal);
-      double secondsDecimal = (minutesDecimal - minutes) * 60;
-      int seconds = (int)Math.Floor(secondsDecimal);
-      int milliseconds = (int)Math.Floor((secondsDecimal - seconds) * 1000);
-
-      return new DateTime(year, month, dayInt, hours, minutes, seconds, milliseconds, DateTimeKind.Utc);
+      // DateTime uses the proleptic Gregorian calendar even before October 1582.
+      return DateTime.UnixEpoch.AddDays(JDE - 2440587.5).AddSeconds(-EquinoxTimeScale.OffsetSeconds(year));
     }
 
     /// <summary>

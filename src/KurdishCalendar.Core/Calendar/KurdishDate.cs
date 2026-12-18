@@ -164,25 +164,12 @@ namespace KurdishCalendar.Core
     /// <summary>
     /// Adds the specified number of months to this date.
     /// </summary>
-    /// <param name="months">The number of months to add (can be negative).</param>
+    /// <param name="months">The month offset from -120,000 to 120,000 inclusive.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The offset exceeds this range or the resulting year is outside the positive Int32 range.</exception>
     /// <returns>A new <see cref="KurdishDate"/> representing the result.</returns>
     public KurdishDate AddMonths(int months)
     {
-      int newYear = Year;
-      int newMonth = Month + months;
-
-      while (newMonth > 12)
-      {
-        newMonth -= 12;
-        newYear++;
-      }
-
-      while (newMonth < 1)
-      {
-        newMonth += 12;
-        newYear--;
-      }
-
+      var (newYear, newMonth) = SolarHijriCalculator.ShiftMonth(Year, Month, months);
       int maxDays = SolarHijriCalculator.GetDaysInMonth(newMonth, newYear);
       int newDay = Day > maxDays ? maxDays : Day;
 
@@ -295,7 +282,16 @@ namespace KurdishCalendar.Core
     /// <inheritdoc/>
     public override int GetHashCode()
     {
-      return HashCode.Combine(Year, Month, Day);
+      // Interface equality is based on the Gregorian day for both calendar types.
+      try
+      {
+        return ToDateTime().GetHashCode();
+      }
+      catch (ArgumentOutOfRangeException)
+      {
+        // Default values and years outside DateTime remain usable as value keys.
+        return HashCode.Combine(Year, Month, Day);
+      }
     }
 
     /// <summary>

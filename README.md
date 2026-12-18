@@ -37,6 +37,15 @@ This library is designed for applications requiring authentic Kurdish calendar s
 - .NET 10.0 or later
 - No external dependencies
 
+## Upgrading to 1.1.0
+
+- Check stored dates for day 30 of month 12. Simplified year 2727 includes 29 February 2028. Year 2728 has 365 days.
+- `AddMonths` accepts offsets from −120,000 to 120,000 inclusive. Simplified dates support positive `int` years even when Gregorian conversion is unavailable.
+- Gregorian dialects and standalone short and long formatters use four-digit years, including when the text direction is overridden. The standalone Sorani formatter uses the same Arabic abbreviations for `MMM` and `FormatShort`. Both Gregorian formatters reject undefined scripts.
+- Gregorian dialects format and parse Gregorian components. Use a Kurdish calendar dialect for Kurdish year numbers.
+- Astronomical dates accept Kurdish years 701–3700. Equality includes the exact longitude. Collections of `IKurdishDate` compare Gregorian days across calendars.
+- The time correction can move Newroz across local midnight. `ToDateTime()` returns a calendar date at midnight. Use `GetEquinoxMomentUtc(year)` for the estimated instant.
+
 ## Installation
 
 ### NuGet Package Manager
@@ -54,7 +63,7 @@ Install-Package KurdishCalendar.Core
 ### .csproj File
 
 ```xml
-<PackageReference Include="KurdishCalendar.Core" Version="1.0.0" />
+<PackageReference Include="KurdishCalendar.Core" Version="1.1.0" />
 ```
 
 ## Quick Start
@@ -147,7 +156,7 @@ The library supports ten dialect/script combinations:
 
 - **Epoch**: Year 1 corresponds to approximately 700 BCE (founding of Median Empire)
 - **12 months**: First 6 months have 31 days, months 7-11 have 30 days, month 12 has 29 or 30 days
-- **Leap years**: Determined by 33-year cycle (simplified) or astronomical calculation
+- **Leap years**: Determined by the interval between 21 March starts (simplified) or astronomical calculation
 - **New Year (Nowruz)**: Spring equinox (around 20-21 March in Gregorian calendar)
 
 ### Month Names (Sorani Latin)
@@ -169,14 +178,14 @@ The library supports ten dialect/script combinations:
 
 ### Standard Dates (`KurdishDate`)
 - Uses fixed 21 March for Nowruz calculation
-- 33-year leap year cycle pattern
+- Leap years include 29 February
 - Suitable for 99.9% of applications
 - Fast and predictable
 - Validated for consistency
 
 ### Astronomical Dates (`KurdishAstronomicalDate`)
 - Calculates precise spring equinox using Jean Meeus algorithms from "Astronomical Algorithms" (1998)
-- Accuracy: ±1 minute for years 1800-2200
+- Accuracy: within one minute of the reference times for 2000–2030
 - Validated against Fred Espenak's ephemeris data for years 2000-2030
 - Accounts for longitude differences (different locations may observe Nowruz on different Gregorian dates)
 - Automatically caches equinox calculations for performance
@@ -194,7 +203,7 @@ The library supports ten dialect/script combinations:
 - When fixed 21 March assumption is acceptable
 
 ### Test Coverage
-- 150+ unit tests
+- 499 unit tests
 - Validated against authoritative astronomical data (Fred Espenak's tables)
 - All dialect/script combinations tested
 - Edge cases and boundaries covered
@@ -206,7 +215,7 @@ The library supports ten dialect/script combinations:
 
 1. **Standard dates assume fixed Nowruz** — `KurdishDate` uses 21 March for Nowruz. Actual astronomical equinox varies between 20-22 March.
 
-2. **Historical accuracy** — Dates before 1800 CE are calculated but not validated against historical records. Astronomical algorithms are accurate for 1800-2200 CE.
+2. **Historical accuracy** — Dates before 1800 CE are calculated but not validated against historical records. The equinox tests compare years 2000–2030 with published tables.
 
 3. **Month and day names** — Gregorian month names (Sorani and Kurmanji) verified against Kurdistan Regional Government (gov.krd) publications. Kurdish calendar month names use established transliterations. Hawrami day names sourced from D.N. MacKenzie's "The Dialect of Awroman" (1966). Hawrami month names from Zaniary.com documentation. Local dialect variations may exist.
 
@@ -214,13 +223,13 @@ The library supports ten dialect/script combinations:
 
 5. **Gregorian calendar dependency** — All conversions rely on .NET's `System.DateTime` Gregorian calendar implementation.
 
-6. **Leap year differences** — Standard dates use a 33-year cycle. Astronomical dates calculate actual 366-day years, which may differ.
+6. **Leap year differences** — Simplified years run from 21 March to 20 March inclusive. Astronomical dates calculate actual 366-day years, which may differ.
 
 7. **Longitude matters for astronomical dates** — Different longitudes may result in Nowruz falling on different Gregorian dates (e.g., Erbil vs Tehran vs UTC).
 
 ## Astronomical Precision
 
-For applications requiring exact spring equinox timing, use `KurdishAstronomicalDate`:
+To estimate the time of the spring equinox, use `KurdishAstronomicalDate`:
 
 ```csharp
 // Default uses Erbil (44.0°E)
@@ -234,11 +243,11 @@ var tehran = KurdishAstronomicalDate.FromTehran(2725, 1, 1);
 // Custom longitude
 var baghdad = KurdishAstronomicalDate.FromLongitude(2725, 1, 1, 44.3661);
 
-// Get exact equinox moment
-DateTime exactNowruz = astroDate.ToDateTime();
+// Estimate the UTC equinox moment
+DateTime equinoxUtc = KurdishAstronomicalDate.GetEquinoxMomentUtc(astroDate.Year);
 ```
 
-**Note**: The Jean Meeus algorithms are mathematically sound and widely used, but astronomical calculations are approximations. For years 1800-2200, accuracy is ±1 minute compared to modern ephemeris data.
+The equinox is an estimate. Near local midnight a small timing difference can change the date of Newroz.
 
 ## Gregorian Dates with Kurdish Month Names
 

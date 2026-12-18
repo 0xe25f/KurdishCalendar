@@ -151,27 +151,28 @@ namespace KurdishCalendar.Core
     }
 
 
-  /// <summary>
-  /// Formats a Gregorian DateTime using Sorani Kurdish month names with a custom format string.
-  /// </summary>
-  /// <param name="date">The Gregorian date to format.</param>
-  /// <param name="script">The script type (Latin or Arabic). Defaults to Latin.</param>
-  /// <param name="format">Optional custom format string. Supports: dd, d, MM, MMM, MMMM, yy, yyyy. If null or empty, defaults to long format.</param>
-  /// <param name="textDirection">Optional text direction override. If null, defaults based on script (RTL for Arabic, LTR for Latin).</param>
-  /// <returns>Formatted date string with Sorani Kurdish month names.</returns>
-  /// <example>
-  /// <code>
-  /// DateTime date = new DateTime(2025, 1, 28);
-  /// 
-  /// // Custom format
-  /// string formatted = GregorianSoraniFormatter.Format(date, ScriptType.Latin, "dd MMM yyyy");
-  /// // Returns: "28 Kan2 2025"
-  /// 
-  /// // Default long format
-  /// string longFormat = GregorianSoraniFormatter.Format(date);
-  /// // Returns: "28 Kanûnî Duhem 2025"
-  /// </code>
-  /// </example>
+    /// <summary>
+    /// Formats a Gregorian DateTime using Sorani Kurdish month names with a custom format string.
+    /// </summary>
+    /// <param name="date">The Gregorian date to format.</param>
+    /// <param name="script">The script type (Latin or Arabic). Defaults to Latin.</param>
+    /// <param name="format">Optional custom format string. Supports: dd, d, MM, MMM, MMMM, yy, yyyy. If null or empty, defaults to long format.</param>
+    /// <param name="textDirection">Optional text direction override. If null, defaults based on script (RTL for Arabic, LTR for Latin).</param>
+    /// <returns>Formatted date string with Sorani Kurdish month names.</returns>
+    /// <exception cref="ArgumentException">The script is unsupported.</exception>
+    /// <example>
+    /// <code>
+    /// DateTime date = new DateTime(2025, 1, 28);
+    ///
+    /// // Custom format
+    /// string formatted = GregorianSoraniFormatter.Format(date, ScriptType.Latin, "dd MMM yyyy");
+    /// // Returns: "28 Kan2 2025"
+    ///
+    /// // Default long format
+    /// string longFormat = GregorianSoraniFormatter.Format(date);
+    /// // Returns: "28 Kanûnî Duhem 2025"
+    /// </code>
+    /// </example>
     public static string Format(
       DateTime date,
       ScriptType script = ScriptType.Latin,
@@ -183,49 +184,19 @@ namespace KurdishCalendar.Core
         return FormatLong(date, script, textDirection);
       }
 
-      KurdishTextDirection direction = textDirection ??
-        (script == ScriptType.Arabic ? KurdishTextDirection.RightToLeft : KurdishTextDirection.LeftToRight);
-
-      string result = format;
-      
-      if (result.Contains("yyyy"))
+      KurdishDialect dialect = script switch
       {
-        result = result.Replace("yyyy", FormatNumber(date.Year, script));
-      }
-      else if (result.Contains("yy"))
-      {
-        int yearLastTwo = date.Year % 100;
-        result = result.Replace("yy", FormatNumber(yearLastTwo, script));
-      }
-
-      if (result.Contains("MMMM"))
-      {
-        result = result.Replace("MMMM", GetMonthName(date.Month, script, abbreviated: false));
-      }
-      else if (result.Contains("MMM"))
-      {
-        result = result.Replace("MMM", GetMonthName(date.Month, script, abbreviated: true));
-      }
-      else if (result.Contains("MM"))
-      {
-        result = result.Replace("MM", FormatNumber(date.Month, script).PadLeft(2, script == ScriptType.Arabic ? '٠' : '0'));
-      }
-
-      if (result.Contains("dd"))
-      {
-        result = result.Replace("dd", FormatNumber(date.Day, script).PadLeft(2, script == ScriptType.Arabic ? '٠' : '0'));
-      }
-      else if (result.Contains("d"))
-      {
-        result = result.Replace("d", FormatNumber(date.Day, script));
-      }
-
-      return result;
+        ScriptType.Arabic => KurdishDialect.SoraniGregorianArabic,
+        ScriptType.Latin => KurdishDialect.SoraniGregorianLatin,
+        _ => throw new ArgumentException($"Unsupported script type: {script}", nameof(script))
+      };
+      string shortMonth = GetMonthName(date.Month, script, abbreviated: true);
+      return KurdishDateFormatter.FormatGregorian(date, format, dialect, shortMonth);
     }
 
 
     /// <summary>
-    /// Formats a Gregorian DateTime using Sorani Kurdish month names in a short date format.
+    /// Formats a Gregorian DateTime using Sorani Kurdish month names in a short date format with a four-digit year.
     /// </summary>
     /// <param name="date">The Gregorian date to format.</param>
     /// <param name="script">The script type (Latin or Arabic). Defaults to Latin.</param>
@@ -241,7 +212,7 @@ namespace KurdishCalendar.Core
     /// 
     /// // Arabic script (RTL)
     /// string shortArabic = GregorianSoraniFormatter.FormatShort(date, ScriptType.Arabic);
-    /// // Returns: "٢٠٢٥ كان٢ ٢٨"
+    /// // Returns: "٢٠٢٥ كان ٢٨"
     /// </code>
     /// </example>
     public static string FormatShort(
@@ -254,7 +225,7 @@ namespace KurdishCalendar.Core
 
       string day = FormatNumber(date.Day, script);
       string monthName = GetMonthName(date.Month, script, abbreviated: true);
-      string year = FormatNumber(date.Year, script);
+      string year = FormatNumber(date.Year, script).PadLeft(4, script == ScriptType.Arabic ? '٠' : '0');
 
       if (direction == KurdishTextDirection.RightToLeft)
       {
@@ -266,7 +237,7 @@ namespace KurdishCalendar.Core
 
 
     /// <summary>
-    /// Formats a Gregorian DateTime using Sorani Kurdish month names in a long date format.
+    /// Formats a Gregorian DateTime using Sorani Kurdish month names in a long date format with a four-digit year.
     /// </summary>
     /// <param name="date">The Gregorian date to format.</param>
     /// <param name="script">The script type (Latin or Arabic). Defaults to Latin.</param>
@@ -295,7 +266,7 @@ namespace KurdishCalendar.Core
 
       string day = FormatNumber(date.Day, script);
       string monthName = GetMonthName(date.Month, script, abbreviated: false);
-      string year = FormatNumber(date.Year, script);
+      string year = FormatNumber(date.Year, script).PadLeft(4, script == ScriptType.Arabic ? '٠' : '0');
 
       if (direction == KurdishTextDirection.RightToLeft)
       {

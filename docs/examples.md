@@ -394,12 +394,12 @@ var london = KurdishAstronomicalDate.FromLongitude(2725, 1, 1, -0.1276);
 ### Finding Exact Nowruz Moment
 
 ```csharp
-// Get exact equinox moment for Newroz 2726
+// Estimate the UTC equinox moment for Newroz 2726
 KurdishAstronomicalDate newroz = KurdishAstronomicalDate.FromErbil(2726, 1, 1);
-DateTime equinoxMoment = newroz.ToDateTime();
+DateTime equinoxMoment = KurdishAstronomicalDate.GetEquinoxMomentUtc(newroz.Year);
 
 Console.WriteLine($"Newroz 2726 begins at: {equinoxMoment:yyyy-MM-dd HH:mm:ss} UTC");
-// Output: "Newroz 2726 begins at: 2026-03-20 12:46:00 UTC" (example)
+// Output: "Newroz 2726 begins at: 2026-03-20 14:45:35 UTC" (example)
 ```
 
 ### Comparing Locations
@@ -433,7 +433,7 @@ Console.WriteLine($"Recalculated: {astro2.Year}/{astro2.Month}/{astro2.Day}");
 // Output: May differ by 1-2 days if equinox dates differ
 
 // Reverse conversions
-KurdishDate back1 = astro1.ToStandardDate(); // Lossless
+KurdishDate back1 = astro1.ToSimplifiedDate(); // Lossless
 KurdishDate back2 = astro1.ToStandardDateRecalculated(); // Informational
 ```
 

@@ -209,56 +209,25 @@ namespace KurdishCalendar.Core.Tests.Verification
       Assert.True(true, "Documented longitude comparison");
     }
 
-    /// <summary>
-    /// Verify the 33-year cycle pattern of the Solar Hijri calendar.
-    /// Expected pattern: 4-year cycles with specific leap year distribution.
-    /// </summary>
     [Fact]
-    public void VerifyLeapYears_33YearCycle_DocumentPattern()
+    public void AstronomicalYearEndsMatchNextStartAcrossSupportedRange()
     {
-      _output.WriteLine("=== 33-YEAR CYCLE VERIFICATION ===");
-      _output.WriteLine("Solar Hijri calendar uses a 33-year cycle");
-      _output.WriteLine("Expected: ~8 leap years per 33-year cycle");
-      _output.WriteLine("");
-
-      // Test a complete 33-year cycle starting from 2700
-      int startYear = 2700;
-      int cycleLength = 33;
-
-      List<int> leapYearsInCycle = new List<int>();
-      
-      for (int i = 0; i < cycleLength; i++)
+      foreach (double longitude in new[] { -180, -144.5, 0, 44, 52.5, 180 })
       {
-        int year = startYear + i;
-        LeapYearResult result = AnalyzeYear(year, 44.0);
-
-        string marker = result.IsLeapYear ? "LEAP" : "    ";
-        _output.WriteLine($"Year {year} (cycle +{i,2}): {marker} ({result.DaysBetweenNowruz} days)");
-
-        if (result.IsLeapYear)
+        for (int year = 701; year <= 3700; year++)
         {
-          leapYearsInCycle.Add(i);
+          var start = KurdishAstronomicalDate.FromLongitude(year, 1, 1, longitude);
+          int lastDay = start.IsLeapYear ? 30 : 29;
+          var end = KurdishAstronomicalDate.FromLongitude(year, 12, lastDay, longitude);
+          Assert.Equal(start, KurdishAstronomicalDate.FromDateTime(start.ToDateTime(), longitude));
+          Assert.Equal(end, KurdishAstronomicalDate.FromDateTime(end.ToDateTime(), longitude));
+          Assert.Equal(end.DayOfYear - 1, end.DaysDifference(start));
+          if (year < 3700)
+          {
+            Assert.Equal(start.AddYears(1), end.AddDays(1));
+          }
         }
       }
-
-      _output.WriteLine("");
-      _output.WriteLine($"Leap years in cycle: {leapYearsInCycle.Count}");
-      _output.WriteLine($"Expected: ~8 leap years per 33-year cycle");
-      _output.WriteLine($"Leap year positions in cycle: {string.Join(", ", leapYearsInCycle)}");
-      _output.WriteLine("");
-
-      // Calculate intervals
-      if (leapYearsInCycle.Count > 1)
-      {
-        _output.WriteLine("Intervals between leap years:");
-        for (int i = 1; i < leapYearsInCycle.Count; i++)
-        {
-          int interval = leapYearsInCycle[i] - leapYearsInCycle[i - 1];
-          _output.WriteLine($"  {interval} years");
-        }
-      }
-
-      Assert.True(true, "Documented 33-year cycle pattern");
     }
 
     /// <summary>
@@ -270,11 +239,11 @@ namespace KurdishCalendar.Core.Tests.Verification
     {
       _output.WriteLine("=== COMPARISON: Actual vs 4-Year Pattern ===");
       _output.WriteLine("Traditional assumption: Leap years every 4 years");
-      _output.WriteLine("Reality: Solar Hijri uses 33-year cycles (not simple 4-year)");
+      _output.WriteLine("Astronomical leap years depend on local equinox dates");
       _output.WriteLine("");
 
       int startYear = 2700;
-      int endYear = 2732; // One 33-year cycle
+      int endYear = 2732;
 
       _output.WriteLine($"{"Year",-8} | {"Actual",-12} | {"4-Yr Pattern",-14} | {"Match",-8}");
       _output.WriteLine(new string('-', 50));

@@ -309,7 +309,7 @@ dates.Sort(); // Sorts chronologically
 
 ## Astronomical Precision
 
-For applications requiring exact spring equinox timing:
+To estimate the time of the spring equinox:
 
 ### Basic Astronomical Dates
 
@@ -353,7 +353,7 @@ KurdishAstronomicalDate astro1 = simplified.ToAstronomical();
 KurdishAstronomicalDate astro2 = simplified.ToAstronomicalRecalculated();
 
 // Reverse conversions
-KurdishDate back1 = astro1.ToStandardDate(); // Lossless
+KurdishDate back1 = astro1.ToSimplifiedDate(); // Lossless
 KurdishDate back2 = astro1.ToStandardDateRecalculated(); // Informational
 ```
 

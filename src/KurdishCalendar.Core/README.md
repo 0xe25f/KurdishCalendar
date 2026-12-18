@@ -15,6 +15,15 @@ KurdishCalendar.Core is a reusable .NET 10 library providing comprehensive suppo
 - **Thread-safe**: Immutable readonly struct types
 - **Zero dependencies**: Lightweight and easy to integrate
 
+## Upgrading to 1.1.0
+
+- Check stored dates for day 30 of month 12. Simplified year 2727 includes 29 February 2028. Year 2728 has 365 days.
+- `AddMonths` accepts offsets from −120,000 to 120,000 inclusive. Simplified dates support positive `int` years even when Gregorian conversion is unavailable.
+- Gregorian dialects and standalone short and long formatters use four-digit years, including when the text direction is overridden. The standalone Sorani formatter uses the same Arabic abbreviations for `MMM` and `FormatShort`. Both Gregorian formatters reject undefined scripts.
+- Gregorian dialects format and parse Gregorian components. Use a Kurdish calendar dialect for Kurdish year numbers.
+- Astronomical dates accept Kurdish years 701–3700. Equality includes the exact longitude. Collections of `IKurdishDate` compare Gregorian days across calendars.
+- The time correction can move Newroz across local midnight. `ToDateTime()` returns a calendar date at midnight. Use `GetEquinoxMomentUtc(year)` for the estimated instant.
+
 ## Installation
 
 ```bash
@@ -31,7 +40,7 @@ Or add to `.csproj`:
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="KurdishCalendar.Core" Version="1.0.0" />
+  <PackageReference Include="KurdishCalendar.Core" Version="1.1.0" />
 </ItemGroup>
 ```
 
@@ -89,7 +98,7 @@ bool isLeapYear = date.IsLeapYear;
 
 ### KurdishAstronomicalDate
 
-Astronomical precision using actual spring equinox calculation (±1 minute accuracy for years 1800-2200).
+Astronomical precision using actual spring equinox calculation (tested to within one minute for 2000–2030).
 
 ```csharp
 // Create astronomical dates
@@ -97,8 +106,8 @@ var erbil = KurdishAstronomicalDate.FromErbil(2725, 1, 1);
 var tehran = KurdishAstronomicalDate.FromTehran(2725, 1, 1);
 var custom = KurdishAstronomicalDate.FromLongitude(2725, 1, 1, 44.3661);
 
-// Get exact equinox moment
-DateTime equinox = erbil.ToDateTime();
+// Estimate the UTC equinox moment
+DateTime equinox = KurdishAstronomicalDate.GetEquinoxMomentUtc(erbil.Year);
 Console.WriteLine($"Newroz 2725: {equinox:yyyy-MM-dd HH:mm:ss} UTC");
 ```
 
@@ -211,7 +220,7 @@ The Kurdish calendar is a solar calendar based on the Solar Hijri system:
   - Months 1-6: 31 days each
   - Months 7-11: 30 days each
   - Month 12: 29 days (30 in leap years)
-- **Leap Years**: 33-year cycle (simplified) or astronomical calculation
+- **Leap Years**: the interval between 21 March starts (simplified) or astronomical calculation
 
 ### Month Names (Sorani Latin)
 
@@ -233,20 +242,20 @@ The Kurdish calendar is a solar calendar based on the Solar Hijri system:
 ### Simplified Dates (KurdishDate)
 
 - Uses fixed 21 March for Nowruz
-- 33-year leap year cycle
+- Leap years include 29 February
 - Fast and predictable
 - Suitable for 99.9% of applications
 
 ### Astronomical Dates (KurdishAstronomicalDate)
 
 - Jean Meeus algorithms from "Astronomical Algorithms" (1998)
-- Accuracy: ±1 minute for years 1800-2200
+- Accuracy: within one minute of the reference times for 2000–2030
 - Validated against Fred Espenak's ephemeris data (2000-2030)
 - Accounts for longitude differences
 
 ### Test Coverage
 
-- 150+ unit tests
+- 499 unit tests
 - >95% code coverage
 - All dialect/script combinations tested
 - Edge cases and boundary conditions covered

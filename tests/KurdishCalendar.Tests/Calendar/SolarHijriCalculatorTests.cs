@@ -244,14 +244,14 @@ namespace KurdishCalendar.Tests.Calendar
     #region Leap Year Tests
 
     [Theory]
-    [InlineData(2723)] // Position 17 in cycle
-    [InlineData(2728)] // Position 22 in cycle
-    [InlineData(2732)] // Position 26 in cycle
-    [InlineData(2736)] // Position 30 in cycle
-    [InlineData(2740)] // Position 1 in cycle
-    [InlineData(2744)] // Position 5 in cycle
-    [InlineData(2748)] // Position 9 in cycle
-    [InlineData(2752)] // Position 13 in cycle
+    [InlineData(2723)]
+    [InlineData(2727)]
+    [InlineData(2731)]
+    [InlineData(2735)]
+    [InlineData(2739)]
+    [InlineData(2743)]
+    [InlineData(2747)]
+    [InlineData(2751)]
     public void IsLeapYear_ForLeapYears_ShouldReturnTrue(int year)
     {
       // Act
@@ -264,7 +264,7 @@ namespace KurdishCalendar.Tests.Calendar
     [Theory]
     [InlineData(2725)] // Not a leap year position
     [InlineData(2726)]
-    [InlineData(2727)]
+    [InlineData(2728)]
     [InlineData(2729)]
     [InlineData(2730)]
     public void IsLeapYear_ForNonLeapYears_ShouldReturnFalse(int year)
@@ -277,37 +277,23 @@ namespace KurdishCalendar.Tests.Calendar
     }
 
     [Fact]
-    public void IsLeapYear_33YearCycle_ShouldHave8LeapYears()
+    public void IsLeapYear_GregorianCycle_Has97LeapYears()
     {
-      // Arrange - Test a full 33-year cycle
-      int startYear = 2700;
-      int leapYearCount = 0;
-
-      // Act
-      for (int i = 0; i < 33; i++)
+      int count = 0;
+      for (int year = 2700; year < 3100; year++)
       {
-        if (SolarHijriCalculator.IsLeapYear(startYear + i))
-        {
-          leapYearCount++;
-        }
+        if (SolarHijriCalculator.IsLeapYear(year)) count++;
       }
 
-      // Assert
-      Assert.Equal(8, leapYearCount);
+      Assert.Equal(97, count);
     }
 
     [Fact]
-    public void IsLeapYear_MultipleCompleteCycles_ShouldBehaveConsistently()
+    public void IsLeapYear_OnlyDivisibleBy400CenturiesAreLeapYears()
     {
-      // Arrange
-      int year1 = 2728; // Leap year
-      int year2 = 2728 + 33; // Same position in next cycle
-      int year3 = 2728 + 66; // Same position in cycle after that
-
-      // Act & Assert
-      Assert.True(SolarHijriCalculator.IsLeapYear(year1));
-      Assert.True(SolarHijriCalculator.IsLeapYear(year2));
-      Assert.True(SolarHijriCalculator.IsLeapYear(year3));
+      Assert.True(SolarHijriCalculator.IsLeapYear(2699));
+      Assert.False(SolarHijriCalculator.IsLeapYear(2799));
+      Assert.True(SolarHijriCalculator.IsLeapYear(3099));
     }
 
     #endregion
@@ -369,7 +355,7 @@ namespace KurdishCalendar.Tests.Calendar
     public void GetDaysInMonth_Month12LeapYear_ShouldReturn30()
     {
       // Arrange
-      int year = 2728; // Leap year (position 22 in cycle)
+      int year = 2727; // Leap year
       int month = 12;
 
       // Act
@@ -412,7 +398,7 @@ namespace KurdishCalendar.Tests.Calendar
     public void GetDaysInMonth_TotalDaysInLeapYear_ShouldBe366()
     {
       // Arrange
-      int year = 2728; // Leap year
+      int year = 2727; // Leap year
       int totalDays = 0;
 
       // Act
@@ -435,7 +421,7 @@ namespace KurdishCalendar.Tests.Calendar
       // Act & Assert - Should not throw
       SolarHijriCalculator.ValidateKurdishDate(2725, 1, 15);
       SolarHijriCalculator.ValidateKurdishDate(2725, 12, 29);
-      SolarHijriCalculator.ValidateKurdishDate(2728, 12, 30); // Leap year
+      SolarHijriCalculator.ValidateKurdishDate(2727, 12, 30); // Leap year
     }
 
     [Fact]
@@ -489,7 +475,7 @@ namespace KurdishCalendar.Tests.Calendar
     public void ValidateKurdishDate_WithDay30InMonth12LeapYear_ShouldNotThrow()
     {
       // Arrange
-      int year = 2728; // Leap year
+      int year = 2727; // Leap year
       int month = 12;
       int day = 30;
 
@@ -560,7 +546,7 @@ namespace KurdishCalendar.Tests.Calendar
     [InlineData(2725, 7, 30)]  // End of month 7
     [InlineData(2725, 11, 30)] // End of month 11
     [InlineData(2725, 12, 29)] // End of year (non-leap)
-    // Note: Testing 12/30 of leap years is problematic due to Nowruz boundary issues
+    [InlineData(2727, 12, 30)]
     public void EdgeCase_LastDayOfMonths_ShouldConvertCorrectly(int year, int month, int day)
     {
       // Act
@@ -635,10 +621,9 @@ namespace KurdishCalendar.Tests.Calendar
     public void Consistency_LeapYearAllDays_ShouldConvertBidirectionally()
     {
       // Arrange
-      int year = 2728; // Leap year
-      DateTime nowruz = new DateTime(2028, 3, 21);
-      // Test all days except the very last day which has boundary issues with fixed 21 March Nowruz
-      int daysInYear = 365; // Test 365 days (skip problematic last day)
+      int year = 2727; // Leap year
+      DateTime nowruz = new DateTime(2027, 3, 21);
+      int daysInYear = 366;
 
       // Act & Assert
       for (int dayOfYear = 0; dayOfYear < daysInYear; dayOfYear++)

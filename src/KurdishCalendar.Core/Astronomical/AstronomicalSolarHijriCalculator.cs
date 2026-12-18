@@ -11,6 +11,14 @@ namespace KurdishCalendar.Core
     // Kurdish calendar starts from ~700 BCE (founding of Median Empire)
     private const int KurdishEpochOffset = 700;
 
+    internal static void ValidateYear(int year)
+    {
+      if (year is < 701 or > 3700)
+      {
+        throw new ArgumentOutOfRangeException(nameof(year), "Astronomical years must be between 701 and 3700.");
+      }
+    }
+
     private static readonly int[] DaysInMonth = { 31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29 };
 
     /// <summary>
@@ -29,6 +37,8 @@ namespace KurdishCalendar.Core
         kurdishYear--;
         nowruz = CalculateNowruz(kurdishYear, longitudeDegrees);
       }
+
+      ValidateYear(kurdishYear);
 
       // Calculate days since Nowruz
       int daysSinceNowruz = (gregorianDate.Date - nowruz.Date).Days;
@@ -135,10 +145,7 @@ namespace KurdishCalendar.Core
     /// </summary>
     public static void ValidateKurdishDate(int year, int month, int day, double longitudeDegrees)
     {
-      if (year < 1)
-      {
-        throw new ArgumentOutOfRangeException(nameof(year), "Year must be 1 or greater.");
-      }
+      ValidateYear(year);
 
       if (month < 1 || month > 12)
       {

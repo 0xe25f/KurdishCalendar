@@ -164,6 +164,7 @@ namespace KurdishCalendar.Core
     /// <param name="format">Optional custom format string. Supports: dd, d, MM, MMM, MMMM, yy, yyyy. If null or empty, defaults to long format.</param>
     /// <param name="textDirection">Optional text direction override. If null, defaults based on script (RTL for Arabic, LTR for Latin).</param>
     /// <returns>Formatted date string with Kurmanji Kurdish month names.</returns>
+    /// <exception cref="ArgumentException">The script is unsupported.</exception>
     /// <example>
     /// <code>
     /// DateTime date = new DateTime(2025, 1, 28);
@@ -188,53 +189,19 @@ namespace KurdishCalendar.Core
         return FormatLong(date, script, textDirection);
       }
 
-      KurdishTextDirection direction = textDirection ??
-        (script == ScriptType.Arabic ? KurdishTextDirection.RightToLeft : KurdishTextDirection.LeftToRight);
-
-      // Parse and replace format tokens
-      string result = format;
-      
-      // Replace year tokens
-      if (result.Contains("yyyy"))
+      KurdishDialect dialect = script switch
       {
-        result = result.Replace("yyyy", FormatNumber(date.Year, script));
-      }
-      else if (result.Contains("yy"))
-      {
-        int yearLastTwo = date.Year % 100;
-        result = result.Replace("yy", FormatNumber(yearLastTwo, script));
-      }
-
-      // Replace month tokens (do MMMM before MMM to avoid partial replacement)
-      if (result.Contains("MMMM"))
-      {
-        result = result.Replace("MMMM", GetMonthName(date.Month, script, abbreviated: false));
-      }
-      else if (result.Contains("MMM"))
-      {
-        result = result.Replace("MMM", GetMonthName(date.Month, script, abbreviated: true));
-      }
-      else if (result.Contains("MM"))
-      {
-        result = result.Replace("MM", FormatNumber(date.Month, script).PadLeft(2, script == ScriptType.Arabic ? '٠' : '0'));
-      }
-
-      // Replace day tokens
-      if (result.Contains("dd"))
-      {
-        result = result.Replace("dd", FormatNumber(date.Day, script).PadLeft(2, script == ScriptType.Arabic ? '٠' : '0'));
-      }
-      else if (result.Contains("d"))
-      {
-        result = result.Replace("d", FormatNumber(date.Day, script));
-      }
-
-      return result;
+        ScriptType.Arabic => KurdishDialect.KurmanjiGregorianArabic,
+        ScriptType.Latin => KurdishDialect.KurmanjiGregorianLatin,
+        _ => throw new ArgumentException($"Unsupported script type: {script}", nameof(script))
+      };
+      string shortMonth = GetMonthName(date.Month, script, abbreviated: true);
+      return KurdishDateFormatter.FormatGregorian(date, format, dialect, shortMonth);
     }
 
 
     /// <summary>
-    /// Formats a Gregorian DateTime using Kurmanji Kurdish month names in a short date format.
+    /// Formats a Gregorian DateTime using Kurmanji Kurdish month names in a short date format with a four-digit year.
     /// </summary>
     /// <param name="date">The Gregorian date to format.</param>
     /// <param name="script">The script type (Latin or Arabic). Defaults to Latin.</param>
@@ -263,7 +230,7 @@ namespace KurdishCalendar.Core
 
       string day = FormatNumber(date.Day, script);
       string monthName = GetMonthName(date.Month, script, abbreviated: true);
-      string year = FormatNumber(date.Year, script);
+      string year = FormatNumber(date.Year, script).PadLeft(4, script == ScriptType.Arabic ? '٠' : '0');
 
       if (direction == KurdishTextDirection.RightToLeft)
       {
@@ -274,7 +241,7 @@ namespace KurdishCalendar.Core
 
 
     /// <summary>
-    /// Formats a Gregorian DateTime using Kurmanji Kurdish month names in a long date format.
+    /// Formats a Gregorian DateTime using Kurmanji Kurdish month names in a long date format with a four-digit year.
     /// </summary>
     /// <param name="date">The Gregorian date to format.</param>
     /// <param name="script">The script type (Latin or Arabic). Defaults to Latin.</param>
@@ -303,7 +270,7 @@ namespace KurdishCalendar.Core
 
       string day = FormatNumber(date.Day, script);
       string monthName = GetMonthName(date.Month, script, abbreviated: false);
-      string year = FormatNumber(date.Year, script);
+      string year = FormatNumber(date.Year, script).PadLeft(4, script == ScriptType.Arabic ? '٠' : '0');
 
       if (direction == KurdishTextDirection.RightToLeft)
       {

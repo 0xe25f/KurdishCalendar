@@ -17,7 +17,7 @@ Standard (KurdishDate)           Astronomical (KurdishAstronomicalDate)
 var date = new KurdishDate(2725, 1, 1);
 
 // Astronomical - Erbil (default)
-var astro = new KurdishAstronomicalDate(2725, 1, 1);
+var standard = date;
 var astro = KurdishAstronomicalDate.FromErbil(2725, 1, 1);
 
 // Astronomical - Other locations
@@ -55,7 +55,7 @@ var astro = std.ToAstronomical();
 ```csharp
 var std = new KurdishDate(2725, 1, 1);  // Assumes 21 March
 var astro = std.ToAstronomicalRecalculated();
-// astro might be 2724/12/30 if actual equinox was 20 March
+// 21 March 2025 is day 2 at Erbil longitude
 ```
 
 ## Reference Longitudes
@@ -63,7 +63,7 @@ var astro = std.ToAstronomicalRecalculated();
 | Location | Longitude | Usage |
 |----------|-----------|-------|
 | Erbil | 44.0°E | Default, capital of Kurdistan Region |
-| Sulaymaniyah | 45.0°E | Second city, cultural center |
+| Sulaymaniyah | 45.0°E | Second city, cultural centre |
 | Tehran | 52.5°E | Matches Iranian calendar |
 | UTC | 0.0° | International standard |
 | Custom | Any | `FromLongitude(y, m, d, longitude)` |
@@ -74,8 +74,8 @@ var astro = std.ToAstronomicalRecalculated();
 // Clear all cached equinoxes (testing)
 KurdishAstronomicalDate.ClearEquinoxCache();
 
-// Clear specific year/location
-KurdishAstronomicalDate.ClearEquinoxCache(2725, 44.0);
+// Clear the Gregorian year for all longitudes
+KurdishAstronomicalDate.ClearEquinoxCache(2025);
 ```
 
 ## Performance
@@ -87,10 +87,10 @@ KurdishAstronomicalDate.ClearEquinoxCache(2725, 44.0);
 
 ## Common Patterns
 
-### Find exact Nowroz moment
+### Estimate the Nowroz moment
 ```csharp
 var newroz = KurdishAstronomicalDate.FromErbil(2726, 1, 1);
-DateTime moment = newroz.ToDateTime();
+DateTime moment = KurdishAstronomicalDate.GetEquinoxMomentUtc(newroz.Year);
 Console.WriteLine($"Nowroz 2726: {moment:yyyy-MM-dd HH:mm:ss} UTC");
 ```
 
@@ -125,7 +125,7 @@ ProcessDate(new KurdishAstronomicalDate(2725, 1, 1));
 ## Gotchas
 
 ❌ **Don't** create astronomical dates in tight loops without caching consideration
-✅ **Do** cache equinoxes automatically handles this
+The concurrent cache shares UTC estimates between locations.
 
 ❌ **Don't** assume Erbil and Tehran dates are always the same
 ✅ **Do** test for your specific years and locations
@@ -139,7 +139,7 @@ ProcessDate(new KurdishAstronomicalDate(2725, 1, 1));
 ## Algorithm Details
 
 - **Jean Meeus** algorithm from "Astronomical Algorithms" (1991/1998)
-- **Accuracy**: ±1 minute for years 1800-2200
+- **Accuracy**: within one minute of the reference times for 2000–2030
 - **Method**: Calculates Julian Ephemeris Day with periodic terms
 - **Legal**: Open source, freely usable, no restrictions
 

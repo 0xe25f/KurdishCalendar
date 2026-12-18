@@ -11,17 +11,17 @@ namespace KurdishCalendar.Core
   public readonly struct KurdishAstronomicalDate : IKurdishDate
   {
     /// <summary>
-    /// Default longitude for Erbil, capital of Kurdistan Region (44.0Ã‚Â°E).
+    /// Default longitude for Erbil, capital of Kurdistan Region (44.0°E).
     /// </summary>
     public const double DefaultLongitude = 44.0;
 
     /// <summary>
-    /// Longitude for Sulaymaniyah, Kurdistan Region (45.0Ã‚Â°E).
+    /// Longitude for Sulaymaniyah, Kurdistan Region (45.0°E).
     /// </summary>
     public const double SulaymaniyahLongitude = 45.0;
 
     /// <summary>
-    /// Longitude for Tehran meridian, used in Iranian calendar (52.5Ã‚Â°E).
+    /// Longitude for Tehran meridian, used in Iranian calendar (52.5°E).
     /// </summary>
     public const double TehranLongitude = 52.5;
 
@@ -49,9 +49,9 @@ namespace KurdishCalendar.Core
 
     /// <summary>
     /// Initialises a new instance of the <see cref="KurdishAstronomicalDate"/> struct.
-    /// Uses Erbil (44.0Ã‚Â°E) as the default reference location.
+    /// Uses Erbil (44.0°E) as the default reference location.
     /// </summary>
-    /// <param name="year">The Kurdish year (must be 1 or greater).</param>
+    /// <param name="year">The Kurdish year (701 to 3700).</param>
     /// <param name="month">The Kurdish month (1-12).</param>
     /// <param name="day">The day of the month.</param>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when any component is out of valid range.</exception>
@@ -62,7 +62,7 @@ namespace KurdishCalendar.Core
 
     /// <summary>
     /// Initialises a new instance of the <see cref="KurdishAstronomicalDate"/> struct
-    /// from a Gregorian date using Erbil (44.0Ã‚Â°E) as the reference location.
+    /// from a Gregorian date using Erbil (44.0°E) as the reference location.
     /// </summary>
     /// <param name="gregorianDate">The Gregorian date to convert.</param>
     public KurdishAstronomicalDate(DateTime gregorianDate)
@@ -74,7 +74,7 @@ namespace KurdishCalendar.Core
     /// Initialises a new instance of the <see cref="KurdishAstronomicalDate"/> struct
     /// with a custom longitude for equinox calculation.
     /// </summary>
-    /// <param name="year">The Kurdish year (must be 1 or greater).</param>
+    /// <param name="year">The Kurdish year (701 to 3700).</param>
     /// <param name="month">The Kurdish month (1-12).</param>
     /// <param name="day">The day of the month.</param>
     /// <param name="longitudeDegrees">The longitude in degrees east for equinox calculation.</param>
@@ -103,7 +103,7 @@ namespace KurdishCalendar.Core
     }
 
     /// <summary>
-    /// Creates a <see cref="KurdishAstronomicalDate"/> using Erbil (44.0Ã‚Â°E) as reference.
+    /// Creates a <see cref="KurdishAstronomicalDate"/> using Erbil (44.0°E) as reference.
     /// </summary>
     public static KurdishAstronomicalDate FromErbil(int year, int month, int day)
     {
@@ -111,7 +111,7 @@ namespace KurdishCalendar.Core
     }
 
     /// <summary>
-    /// Creates a <see cref="KurdishAstronomicalDate"/> using Sulaymaniyah (45.0Ã‚Â°E) as reference.
+    /// Creates a <see cref="KurdishAstronomicalDate"/> using Sulaymaniyah (45.0°E) as reference.
     /// </summary>
     public static KurdishAstronomicalDate FromSulaymaniyah(int year, int month, int day)
     {
@@ -119,7 +119,7 @@ namespace KurdishCalendar.Core
     }
 
     /// <summary>
-    /// Creates a <see cref="KurdishAstronomicalDate"/> using Tehran meridian (52.5Ã‚Â°E) as reference.
+    /// Creates a <see cref="KurdishAstronomicalDate"/> using Tehran meridian (52.5°E) as reference.
     /// This matches the official Iranian Solar Hijri calendar.
     /// </summary>
     public static KurdishAstronomicalDate FromTehran(int year, int month, int day)
@@ -128,7 +128,7 @@ namespace KurdishCalendar.Core
     }
 
     /// <summary>
-    /// Creates a <see cref="KurdishAstronomicalDate"/> using UTC (0.0Ã‚Â°) as reference.
+    /// Creates a <see cref="KurdishAstronomicalDate"/> using UTC (0.0°) as reference.
     /// </summary>
     public static KurdishAstronomicalDate FromUtc(int year, int month, int day)
     {
@@ -149,7 +149,7 @@ namespace KurdishCalendar.Core
 
     /// <summary>
     /// Creates a <see cref="KurdishAstronomicalDate"/> from a Gregorian DateTime.
-    /// Uses Erbil (44.0Ã‚Â°E) as the default reference location.
+    /// Uses Erbil (44.0°E) as the default reference location.
     /// </summary>
     public static KurdishAstronomicalDate FromDateTime(DateTime gregorianDate)
     {
@@ -254,23 +254,12 @@ namespace KurdishCalendar.Core
     /// <summary>
     /// Adds the specified number of months to this date.
     /// </summary>
+    /// <param name="months">The month offset from -120,000 to 120,000 inclusive.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The offset exceeds this range or the resulting year is outside 701–3700.</exception>
     public KurdishAstronomicalDate AddMonths(int months)
     {
-      int newYear = Year;
-      int newMonth = Month + months;
-
-      while (newMonth > 12)
-      {
-        newMonth -= 12;
-        newYear++;
-      }
-
-      while (newMonth < 1)
-      {
-        newMonth += 12;
-        newYear--;
-      }
-
+      var (newYear, newMonth) = SolarHijriCalculator.ShiftMonth(Year, Month, months);
+      AstronomicalSolarHijriCalculator.ValidateYear(newYear);
       int maxDays = AstronomicalSolarHijriCalculator.GetDaysInMonth(newYear, newMonth, _longitude);
       int newDay = Day > maxDays ? maxDays : Day;
 
@@ -350,7 +339,7 @@ namespace KurdishCalendar.Core
     public static bool operator ==(KurdishAstronomicalDate left, KurdishAstronomicalDate right)
     {
       return left.Year == right.Year && left.Month == right.Month && left.Day == right.Day
-             && Math.Abs(left._longitude - right._longitude) < 0.01;
+             && left._longitude.Equals(right._longitude);
     }
 
     /// <summary>
@@ -404,7 +393,16 @@ namespace KurdishCalendar.Core
     /// <inheritdoc/>
     public override int GetHashCode()
     {
-      return HashCode.Combine(Year, Month, Day, _longitude);
+      // Interface equality is based on the Gregorian day for both calendar types.
+      try
+      {
+        return ToDateTime().GetHashCode();
+      }
+      catch (ArgumentOutOfRangeException)
+      {
+        // Default values and years outside DateTime remain usable as value keys.
+        return HashCode.Combine(Year, Month, Day);
+      }
     }
 
     /// <summary>
@@ -433,7 +431,7 @@ namespace KurdishCalendar.Core
     }
 
     /// <summary>
-    /// Clears the cached equinox for a specific year.
+    /// Clears the cached equinox for a specific Gregorian year.
     /// </summary>
     public static void ClearEquinoxCache(int year)
     {
@@ -441,10 +439,10 @@ namespace KurdishCalendar.Core
     }
 
     /// <summary>
-    /// Gets the exact moment of the spring equinox (Nowruz) for a given Kurdish year at a specific location.
+    /// Estimates the moment of the spring equinox (Nowruz) for a given Kurdish year at a specific location.
     /// This returns the actual time when the equinox occurs, in local time for that longitude.
     /// </summary>
-    /// <param name="kurdishYear">The Kurdish calendar year.</param>
+    /// <param name="kurdishYear">The Kurdish calendar year from 701 to 3700.</param>
     /// <param name="longitudeDegrees">The longitude in degrees east (default: 44.0° for Erbil).</param>
     /// <returns>The DateTime of the equinox in local time at that longitude.
     /// DateTimeKind is Unspecified because this represents a local time, not UTC.</returns>
@@ -452,33 +450,35 @@ namespace KurdishCalendar.Core
     /// <code>
     /// // Get the equinox moment in Erbil for year 2725
     /// DateTime equinoxErbil = KurdishAstronomicalDate.GetEquinoxMoment(2725, 44.0);
-    /// // Returns approximately: 2025-03-20 12:00:49 (local time at 44°E)
+    /// // Returns approximately: 2025-03-20 11:57:36 (local time at 44°E)
     /// 
     /// // Get the equinox moment in Tehran for year 2725
     /// DateTime equinoxTehran = KurdishAstronomicalDate.GetEquinoxMoment(2725, 52.5);
-    /// // Returns approximately: 2025-03-20 12:37:06 (local time at 52.5°E)
+    /// // Returns approximately: 2025-03-20 12:31:36 (local time at 52.5°E)
     /// </code>
     /// </example>
     public static DateTime GetEquinoxMoment(int kurdishYear, double longitudeDegrees = DefaultLongitude)
     {
+      AstronomicalSolarHijriCalculator.ValidateYear(kurdishYear);
       int gregorianYear = kurdishYear - 700; // KurdishEpochOffset from AstronomicalSolarHijriCalculator
       return AstronomicalEquinoxCalculator.GetEquinoxMomentLocal(gregorianYear, longitudeDegrees);
     }
 
     /// <summary>
-    /// Gets the exact moment of the spring equinox (Nowruz) in UTC for a given Kurdish year.
+    /// Estimates the moment of the spring equinox (Nowruz) in UTC for a given Kurdish year.
     /// </summary>
-    /// <param name="kurdishYear">The Kurdish calendar year.</param>
+    /// <param name="kurdishYear">The Kurdish calendar year from 701 to 3700.</param>
     /// <returns>The DateTime of the equinox in UTC.</returns>
     /// <example>
     /// <code>
     /// // Get the UTC time of the equinox for year 2725
     /// DateTime equinoxUtc = KurdishAstronomicalDate.GetEquinoxMomentUtc(2725);
-    /// // Returns approximately: 2025-03-20 09:07:06 UTC
+    /// // Returns approximately: 2025-03-20 09:01:36 UTC
     /// </code>
     /// </example>
     public static DateTime GetEquinoxMomentUtc(int kurdishYear)
     {
+      AstronomicalSolarHijriCalculator.ValidateYear(kurdishYear);
       int gregorianYear = kurdishYear - 700;
       return AstronomicalEquinoxCalculator.CalculateSpringEquinox(gregorianYear);
     }
@@ -493,22 +493,22 @@ namespace KurdishCalendar.Core
     /// <exception cref="FormatException">Thrown when the input string is not in a valid format.</exception>
     /// <example>
     /// <code>
-    /// // Parse with default Erbil longitude (44.0Ã‚Â°E)
+    /// // Parse with default Erbil longitude (44.0°E)
     /// KurdishAstronomicalDate date1 = KurdishAstronomicalDate.Parse(
-    ///   "15 XakelÃƒÂªwe 2725", 
+    ///   "15 Xakelêwe 2725",
     ///   KurdishDialect.KurmanjiLatin
     /// );
     /// 
-    /// // Parse with custom longitude (Sulaymaniyah: 45.4375Ã‚Â°E)
+    /// // Parse with custom longitude (Sulaymaniyah: 45.4375°E)
     /// KurdishAstronomicalDate date2 = KurdishAstronomicalDate.Parse(
-    ///   "15 XakelÃƒÂªwe 2725", 
+    ///   "15 Xakelêwe 2725",
     ///   KurdishDialect.KurmanjiLatin,
     ///   45.4375
     /// );
     /// 
     /// // Parse Arabic script dates
     /// KurdishAstronomicalDate date3 = KurdishAstronomicalDate.Parse(
-    ///   "Ã™Â¡Ã™Â¥ Ã˜Â®Ã˜Â§ÃšÂ©Ã›â€¢Ã™â€žÃ›Å½Ã™Ë†Ã›â€¢ Ã™Â¢Ã™Â§Ã™Â¢Ã™Â¥", 
+    ///   "١٥ خاکەلێوە ٢٧٢٥",
     ///   KurdishDialect.SoraniArabic
     /// );
     /// </code>
@@ -529,7 +529,7 @@ namespace KurdishCalendar.Core
     /// <example>
     /// <code>
     /// if (KurdishAstronomicalDate.TryParse(
-    ///   "15 XakelÃƒÂªwe 2725", 
+    ///   "15 Xakelêwe 2725",
     ///   KurdishDialect.KurmanjiLatin,
     ///   44.0,
     ///   out KurdishAstronomicalDate date))

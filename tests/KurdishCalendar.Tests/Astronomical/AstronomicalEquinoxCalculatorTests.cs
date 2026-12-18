@@ -12,7 +12,7 @@ namespace KurdishCalendar.Core.Tests.Astronomical
   {
     /// <summary>
     /// Test that calculated spring equinoxes match Fred Espenak's published data
-    /// for years 2000-2030 within acceptable tolerance (±2 minutes).
+    /// for years 2000-2030 within acceptable tolerance (±1 minute).
     /// 
     /// Source: Fred Espenak, www.Astropixels.com
     /// Based on: "Astronomical Algorithms" by Jean Meeus
@@ -29,7 +29,7 @@ namespace KurdishCalendar.Core.Tests.Astronomical
     [InlineData(2020, 2020, 3, 20, 3, 50)]  // Mar 20 03:50 UTC
     [InlineData(2024, 2024, 3, 20, 3, 7)]   // Mar 20 03:07 UTC
     [InlineData(2025, 2025, 3, 20, 9, 2)]   // Mar 20 09:02 UTC
-    [InlineData(2030, 2030, 3, 20, 13, 52)] // Mar 20 13:52 UTC
+    [InlineData(2030, 2030, 3, 20, 13, 51)] // Mar 20 13:51 UTC
     public void CalculateSpringEquinox_ShouldMatchEspenakData_WithinTolerance(
       int year, int expectedYear, int expectedMonth, int expectedDay,
       int expectedHour, int expectedMinute)

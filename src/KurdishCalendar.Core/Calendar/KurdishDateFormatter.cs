@@ -27,19 +27,32 @@ namespace KurdishCalendar.Core
       // Determine default direction based on script if not specified
       KurdishTextDirection direction = textDirection ?? GetDefaultTextDirection(dialect);
 
-      string formattedDate = format switch
-      {
-        "d" => FormatShortDate(date, dialect, direction),
-        "D" => FormatLongDate(date, dialect, direction),
-        "M" or "m" => FormatMonthDay(date, dialect, direction),
-        "Y" or "y" => FormatYearMonth(date, dialect, direction),
-        "f" => FormatFullDateShortTime(date, dialect, direction),
-        "F" => FormatFullDateTime(date, dialect, direction),
-        _ => FormatCustom(date, format, dialect, direction)
-      };
+      var parts = KurdishCultureInfo.IsGregorianDialect(dialect)
+        ? new DateParts(date.ToDateTime())
+        : new DateParts(date);
 
-      return formattedDate;
+      return format switch
+      {
+        "d" => FormatShortDate(parts, dialect, direction),
+        "D" => FormatLongDate(parts, dialect, direction),
+        "M" or "m" => FormatMonthDay(parts, dialect, direction),
+        "Y" or "y" => FormatYearMonth(parts, dialect, direction),
+        "f" => FormatFullDateShortTime(parts, dialect, direction),
+        "F" => FormatFullDateTime(parts, dialect, direction),
+        _ => FormatCustom(parts, format, dialect)
+      };
     }
+
+    private readonly record struct DateParts(int Year, int Month, int Day, IKurdishDate? Source)
+    {
+      public DateParts(DateTime date) : this(date.Year, date.Month, date.Day, null) { }
+      public DateParts(IKurdishDate date) : this(date.Year, date.Month, date.Day, date) { }
+
+      public DayOfWeek DayOfWeek => Source?.DayOfWeek ?? new DateTime(Year, Month, Day).DayOfWeek;
+    }
+
+    internal static string FormatGregorian(DateTime date, string format, KurdishDialect dialect, string shortMonth) =>
+      FormatCustom(new DateParts(date), format, dialect, shortMonth);
 
     private static KurdishTextDirection GetDefaultTextDirection(KurdishDialect dialect)
     {
@@ -49,11 +62,11 @@ namespace KurdishCalendar.Core
         : KurdishTextDirection.LeftToRight;
     }
 
-    private static string FormatShortDate(IKurdishDate date, KurdishDialect dialect, KurdishTextDirection direction)
+    private static string FormatShortDate(DateParts date, KurdishDialect dialect, KurdishTextDirection direction)
     {
       string day = KurdishCultureInfo.FormatNumber(date.Day, dialect);
       string month = KurdishCultureInfo.FormatNumber(date.Month, dialect);
-      string year = KurdishCultureInfo.FormatNumber(date.Year, dialect);
+      string year = FormatNumber(date.Year, dialect, KurdishCultureInfo.IsGregorianDialect(dialect) ? 4 : 1);
 
       if (direction == KurdishTextDirection.RightToLeft)
       {
@@ -67,35 +80,21 @@ namespace KurdishCalendar.Core
         return $"{day}/{month}/{year}";
       }
 
-      return $"{date.Day:D2}/{date.Month:D2}/{date.Year}";
+      return $"{date.Day:D2}/{date.Month:D2}/{year}";
     }
 
-    private static string FormatLongDate(IKurdishDate date, KurdishDialect dialect, KurdishTextDirection direction)
+    private static string FormatLongDate(DateParts date, KurdishDialect dialect, KurdishTextDirection direction)
     {
       string day = KurdishCultureInfo.FormatNumber(date.Day, dialect);
       string monthName = KurdishCultureInfo.GetMonthName(date.Month, dialect);
-      string year = KurdishCultureInfo.FormatNumber(date.Year, dialect);
+      string year = FormatNumber(date.Year, dialect, KurdishCultureInfo.IsGregorianDialect(dialect) ? 4 : 1);
 
-      if (direction == KurdishTextDirection.RightToLeft)
-      {
-        // RTL: year month day
-        if (KurdishCultureInfo.IsArabicScript(dialect))
-        {
-          return $"{year} {monthName} {day}";
-        }
-        return $"{date.Year} {monthName} {date.Day}";
-      }
-
-      // LTR: day month year
-      if (KurdishCultureInfo.IsArabicScript(dialect))
-      {
-        return $"{day} {monthName} {year}";
-      }
-
-      return $"{date.Day} {monthName} {date.Year}";
+      return direction == KurdishTextDirection.RightToLeft
+        ? $"{year} {monthName} {day}"
+        : $"{day} {monthName} {year}";
     }
 
-    private static string FormatMonthDay(IKurdishDate date, KurdishDialect dialect, KurdishTextDirection direction)
+    private static string FormatMonthDay(DateParts date, KurdishDialect dialect, KurdishTextDirection direction)
     {
       string day = KurdishCultureInfo.FormatNumber(date.Day, dialect);
       string monthName = KurdishCultureInfo.GetMonthName(date.Month, dialect);
@@ -119,7 +118,7 @@ namespace KurdishCalendar.Core
       return $"{date.Day} {monthName}";
     }
 
-    private static string FormatYearMonth(IKurdishDate date, KurdishDialect dialect, KurdishTextDirection direction)
+    private static string FormatYearMonth(DateParts date, KurdishDialect dialect, KurdishTextDirection direction)
     {
       string monthName = KurdishCultureInfo.GetMonthName(date.Month, dialect);
       string year = KurdishCultureInfo.FormatNumber(date.Year, dialect);
@@ -133,7 +132,7 @@ namespace KurdishCalendar.Core
       return $"{monthName} {date.Year}";
     }
 
-    private static string FormatFullDateShortTime(IKurdishDate date, KurdishDialect dialect, KurdishTextDirection direction)
+    private static string FormatFullDateShortTime(DateParts date, KurdishDialect dialect, KurdishTextDirection direction)
     {
       string dayName = KurdishCultureInfo.GetDayName(date.DayOfWeek, dialect);
       string longDate = FormatLongDate(date, dialect, direction);
@@ -146,12 +145,12 @@ namespace KurdishCalendar.Core
       return $"{dayName}, {longDate}";
     }
 
-    private static string FormatFullDateTime(IKurdishDate date, KurdishDialect dialect, KurdishTextDirection direction)
+    private static string FormatFullDateTime(DateParts date, KurdishDialect dialect, KurdishTextDirection direction)
     {
       return FormatFullDateShortTime(date, dialect, direction);
     }
 
-    private static string FormatCustom(IKurdishDate date, string format, KurdishDialect dialect, KurdishTextDirection direction)
+    private static string FormatCustom(DateParts date, string format, KurdishDialect dialect, string? shortMonth = null)
     {
       StringBuilder result = new StringBuilder();
       int i = 0;
@@ -161,13 +160,14 @@ namespace KurdishCalendar.Core
         char currentChar = format[i];
         int count = 1;
 
-        // Count consecutive occurrences of the same character
-        while (i + count < format.Length && format[i + count] == currentChar)
+        // Quotes and escapes consume their own input. Only date tokens need a run length.
+        if (currentChar is 'd' or 'M' or 'y')
         {
-          count++;
+          while (i + count < format.Length && format[i + count] == currentChar)
+          {
+            count++;
+          }
         }
-
-        string token = new string(currentChar, count);
 
         switch (currentChar)
         {
@@ -175,7 +175,7 @@ namespace KurdishCalendar.Core
             result.Append(FormatDayToken(date, count, dialect));
             break;
           case 'M':
-            result.Append(FormatMonthToken(date, count, dialect));
+            result.Append(count == 3 && shortMonth != null ? shortMonth : FormatMonthToken(date, count, dialect));
             break;
           case 'y':
             result.Append(FormatYearToken(date, count, dialect));
@@ -186,7 +186,7 @@ namespace KurdishCalendar.Core
             int endQuote = format.IndexOf(currentChar, i + 1);
             if (endQuote > i)
             {
-              result.Append(format.Substring(i + 1, endQuote - i - 1));
+              result.Append(format, i + 1, endQuote - i - 1);
               count = endQuote - i + 1;
             }
             else
@@ -207,7 +207,7 @@ namespace KurdishCalendar.Core
             }
             break;
           default:
-            result.Append(token);
+            result.Append(currentChar);
             break;
         }
 
@@ -217,63 +217,25 @@ namespace KurdishCalendar.Core
       return result.ToString();
     }
 
-    private static string FormatDayToken(IKurdishDate date, int count, KurdishDialect dialect)
+    private static string FormatNumber(int value, KurdishDialect dialect, int width)
     {
-      switch (count)
-      {
-        case 1:
-          return KurdishCultureInfo.IsArabicScript(dialect)
-            ? KurdishCultureInfo.FormatNumber(date.Day, dialect)
-            : date.Day.ToString();
-        case 2:
-          return KurdishCultureInfo.IsArabicScript(dialect)
-            ? KurdishCultureInfo.FormatNumber(date.Day, dialect)
-            : date.Day.ToString("D2");
-        case 3:
-          return KurdishCultureInfo.GetDayName(date.DayOfWeek, dialect, abbreviated: true);
-        case 4:
-        default:
-          return KurdishCultureInfo.GetDayName(date.DayOfWeek, dialect, abbreviated: false);
-      }
+      char zero = KurdishCultureInfo.IsArabicScript(dialect) ? '٠' : '0';
+      return KurdishCultureInfo.FormatNumber(value, dialect).PadLeft(width, zero);
     }
 
-    private static string FormatMonthToken(IKurdishDate date, int count, KurdishDialect dialect)
-    {
-      switch (count)
-      {
-        case 1:
-          return KurdishCultureInfo.IsArabicScript(dialect)
-            ? KurdishCultureInfo.FormatNumber(date.Month, dialect)
-            : date.Month.ToString();
-        case 2:
-          return KurdishCultureInfo.IsArabicScript(dialect)
-            ? KurdishCultureInfo.FormatNumber(date.Month, dialect)
-            : date.Month.ToString("D2");
-        case 3:
-          return KurdishCultureInfo.GetMonthName(date.Month, dialect, abbreviated: true);
-        case 4:
-        default:
-          return KurdishCultureInfo.GetMonthName(date.Month, dialect, abbreviated: false);
-      }
-    }
+    private static string FormatDayToken(DateParts date, int count, KurdishDialect dialect) =>
+      count <= 2
+        ? FormatNumber(date.Day, dialect, count)
+        : KurdishCultureInfo.GetDayName(date.DayOfWeek, dialect, abbreviated: count == 3);
 
-    private static string FormatYearToken(IKurdishDate date, int count, KurdishDialect dialect)
-    {
-      if (count <= 2)
-      {
-        // Two-digit year
-        int twoDigitYear = date.Year % 100;
-        return KurdishCultureInfo.IsArabicScript(dialect)
-          ? KurdishCultureInfo.FormatNumber(twoDigitYear, dialect)
-          : twoDigitYear.ToString("D2");
-      }
-      else
-      {
-        // Four-digit year
-        return KurdishCultureInfo.IsArabicScript(dialect)
-          ? KurdishCultureInfo.FormatNumber(date.Year, dialect)
-          : date.Year.ToString();
-      }
-    }
+    private static string FormatMonthToken(DateParts date, int count, KurdishDialect dialect) =>
+      count <= 2
+        ? FormatNumber(date.Month, dialect, count)
+        : KurdishCultureInfo.GetMonthName(date.Month, dialect, abbreviated: count == 3);
+
+    private static string FormatYearToken(DateParts date, int count, KurdishDialect dialect) =>
+      count <= 2
+        ? FormatNumber(date.Year % 100, dialect, 2)
+        : FormatNumber(date.Year, dialect, Math.Min(count, 4));
   }
 }

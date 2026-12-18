@@ -1,6 +1,4 @@
 using System;
-using System.Globalization;
-using System.Text.RegularExpressions;
 
 namespace KurdishCalendar.Core
 {
@@ -47,29 +45,33 @@ namespace KurdishCalendar.Core
     /// <exception cref="FormatException">Thrown when the input string is not in a valid format.</exception>
     public static KurdishDate Parse(string input, KurdishDialect dialect)
     {
-      if (string.IsNullOrWhiteSpace(input))
+      var (year, month, day) = ParseComponents(input, dialect);
+      return KurdishCultureInfo.IsGregorianDialect(dialect)
+        ? KurdishDate.FromDateTime(CreateGregorianDate(year, month, day))
+        : new KurdishDate(year, month, day);
+    }
+
+    private static (int Year, int Month, int Day) ParseComponents(string input, KurdishDialect dialect)
+    {
+      if (string.IsNullOrWhiteSpace(input) || !Enum.IsDefined(dialect))
       {
-        throw new FormatException("Input string cannot be null or empty.");
+        throw new FormatException("A date and a supported dialect are required.");
       }
 
       input = input.Trim();
-
-      // For Gregorian dialects, parse as Gregorian date then convert to Kurdish
-      if (IsGregorianDialect(dialect))
-      {
-        return ParseGregorianDate(input, dialect);
-      }
-
-      // Try numeric short format first (dd/MM/yyyy or yyyy/MM/dd)
       if (TryParseNumericFormat(input, dialect, out int day, out int month, out int year))
       {
-        return new KurdishDate(year, month, day);
+        return (year, month, day);
       }
 
-      // Try long format with month names (e.g., "15 XakelÃªwe 2725" or "2725 XakelÃªwe 15")
+      if (KurdishCultureInfo.IsGregorianDialect(dialect))
+      {
+        return ParseGregorianComponents(input, dialect);
+      }
+
       if (TryParseLongFormat(input, dialect, out day, out month, out year))
       {
-        return new KurdishDate(year, month, day);
+        return (year, month, day);
       }
 
       throw new FormatException($"Unable to parse '{input}' as a Kurdish date in {dialect} dialect.");
@@ -87,13 +89,15 @@ namespace KurdishCalendar.Core
     {
       result = default;
 
-      if (TryParse(input, dialect, out KurdishDate standardDate))
+      try
       {
-        result = KurdishAstronomicalDate.FromLongitude(standardDate.Year, standardDate.Month, standardDate.Day, longitude);
+        result = ParseAstronomical(input, dialect, longitude);
         return true;
       }
-
-      return false;
+      catch (Exception ex) when (ex is FormatException or ArgumentException or OverflowException)
+      {
+        return false;
+      }
     }
 
     /// <summary>
@@ -106,34 +110,22 @@ namespace KurdishCalendar.Core
     /// <exception cref="FormatException">Thrown when the input string is not in a valid format.</exception>
     public static KurdishAstronomicalDate ParseAstronomical(string input, KurdishDialect dialect, double longitude = 44.0)
     {
-      KurdishDate standardDate = Parse(input, dialect);
-      return KurdishAstronomicalDate.FromLongitude(standardDate.Year, standardDate.Month, standardDate.Day, longitude);
+      var (year, month, day) = ParseComponents(input, dialect);
+      return KurdishCultureInfo.IsGregorianDialect(dialect)
+        ? KurdishAstronomicalDate.FromDateTime(CreateGregorianDate(year, month, day), longitude)
+        : KurdishAstronomicalDate.FromLongitude(year, month, day, longitude);
     }
 
     /// <summary>
-    /// Determines if a dialect uses Gregorian month names.
+    /// Parses a Gregorian date with Kurdish month names, including multi-word names.
     /// </summary>
-    private static bool IsGregorianDialect(KurdishDialect dialect)
-    {
-      return dialect == KurdishDialect.SoraniGregorianLatin ||
-             dialect == KurdishDialect.SoraniGregorianArabic ||
-             dialect == KurdishDialect.KurmanjiGregorianLatin ||
-             dialect == KurdishDialect.KurmanjiGregorianArabic;
-    }
-
-    /// <summary>
-    /// Parses a Gregorian date with Kurdish month names and converts to Kurdish calendar.
-    /// Example: "15 KanÃ»nÃ® Duhem 2024" (Gregorian January 15, 2024)
-    /// Handles multi-word month names like "KanÃ»nÃ® Duhem", "TiÅŸrÃ®nÃ® Yekem", etc.
-    /// </summary>
-    private static KurdishDate ParseGregorianDate(string input, KurdishDialect dialect)
+    private static (int Year, int Month, int Day) ParseGregorianComponents(string input, KurdishDialect dialect)
     {
       // Convert Arabic numerals if needed
       bool isArabicScript = KurdishCultureInfo.IsArabicScript(dialect);
 
       // Try to match month names (including multi-word ones) in the string
       int gregorianMonth = 0;
-      string? matchedMonthName = null;
       int monthStartIndex = -1;
       int monthEndIndex = -1;
 
@@ -148,7 +140,6 @@ namespace KurdishCalendar.Core
         if (index >= 0)
         {
           gregorianMonth = i;
-          matchedMonthName = fullMonthName;
           monthStartIndex = index;
           monthEndIndex = index + fullMonthName.Length;
           break;
@@ -159,9 +150,24 @@ namespace KurdishCalendar.Core
         if (index >= 0)
         {
           gregorianMonth = i;
-          matchedMonthName = abbreviatedMonthName;
           monthStartIndex = index;
           monthEndIndex = index + abbreviatedMonthName.Length;
+          break;
+        }
+      }
+
+      // Match the standalone Sorani abbreviations last. January's short name
+      // also prefixes both the full and abbreviated names for December.
+      if (gregorianMonth == 0 && dialect == KurdishDialect.SoraniGregorianArabic)
+      {
+        for (int i = 1; i <= 3; i++)
+        {
+          string name = GregorianSoraniFormatter.GetMonthName(i, GregorianSoraniFormatter.ScriptType.Arabic, true);
+          int index = input.IndexOf(name, StringComparison.OrdinalIgnoreCase);
+          if (index < 0) continue;
+          gregorianMonth = i;
+          monthStartIndex = index;
+          monthEndIndex = index + name.Length;
           break;
         }
       }
@@ -190,55 +196,31 @@ namespace KurdishCalendar.Core
         throw new FormatException($"Could not parse day/year numbers in: '{input}'");
       }
 
-      // Determine which is day and which is year
-      int gregorianDay, gregorianYear;
+      return GregorianYearFirst(num1Str, num2Str, num1, num2, isArabicScript)
+        ? (num1, gregorianMonth, num2)
+        : (num2, gregorianMonth, num1);
+    }
 
-      if (num1 > 31)
-      {
-        // First number is year
-        gregorianYear = num1;
-        gregorianDay = num2;
-      }
-      else if (num2 > 31)
-      {
-        // Second number is year
-        gregorianDay = num1;
-        gregorianYear = num2;
-      }
-      else
-      {
-        // Ambiguous - use text direction
-        KurdishTextDirection defaultDirection = isArabicScript
-          ? KurdishTextDirection.RightToLeft
-          : KurdishTextDirection.LeftToRight;
+    private static bool GregorianYearFirst(string first, string last, int firstValue, int lastValue, bool isArabicScript)
+    {
+      // Preserve the evidence in leading zeroes when both values could be days.
+      if (first.Length == 4 && last.Length != 4) return true;
+      if (last.Length == 4 && first.Length != 4) return false;
+      if (firstValue > 31) return true;
+      if (lastValue > 31) return false;
+      return isArabicScript;
+    }
 
-        if (defaultDirection == KurdishTextDirection.RightToLeft)
-        {
-          // RTL: year comes first
-          gregorianYear = num1;
-          gregorianDay = num2;
-        }
-        else
-        {
-          // LTR: day comes first
-          gregorianDay = num1;
-          gregorianYear = num2;
-        }
-      }
-
-      // Create Gregorian DateTime
-      DateTime gregorianDate;
+    private static DateTime CreateGregorianDate(int year, int month, int day)
+    {
       try
       {
-        gregorianDate = new DateTime(gregorianYear, gregorianMonth, gregorianDay);
+        return new DateTime(year, month, day);
       }
       catch (ArgumentOutOfRangeException ex)
       {
-        throw new FormatException($"Invalid Gregorian date: {gregorianYear}-{gregorianMonth:D2}-{gregorianDay:D2}", ex);
+        throw new FormatException($"Invalid Gregorian date: {year}-{month:D2}-{day:D2}", ex);
       }
-
-      // Convert to Kurdish calendar
-      return KurdishDate.FromDateTime(gregorianDate);
     }
 
     private static bool TryParseNumericFormat(string input, KurdishDialect dialect, out int day, out int month, out int year)
@@ -247,7 +229,7 @@ namespace KurdishCalendar.Core
       month = 0;
       year = 0;
 
-      // Normalize separators (handle /, -, and spaces)
+      // Normalise separators (handle /, -, and spaces)
       string normalized = input.Replace('-', '/').Replace(' ', '/');
 
       string[] parts = normalized.Split('/');
@@ -271,80 +253,18 @@ namespace KurdishCalendar.Core
         return false;
       }
 
-      // Intelligently determine the order based on number values
-      // Year is typically 4 digits (2700+), month is 1-12, day is 1-31
+      bool yearFirst = KurdishCultureInfo.IsGregorianDialect(dialect)
+        ? GregorianYearFirst(part0, part2, num0, num2, isArabicScript)
+        : num0 > 31 || (num2 <= 31 && isArabicScript);
 
-      // Check if first number is clearly a year (> 31)
-      if (num0 > 31)
+      year = yearFirst ? num0 : num2;
+      month = num1;
+      day = yearFirst ? num2 : num0;
+
+      // Retain the alternative month/day order when only one value can be a month.
+      if (month > 12 && day is >= 1 and <= 12)
       {
-        // Format: YYYY/MM/DD or YYYY/DD/MM
-        year = num0;
-
-        // Determine which is month and which is day
-        if (num1 >= 1 && num1 <= 12 && num2 >= 1 && num2 <= 31)
-        {
-          // Could be YYYY/MM/DD
-          month = num1;
-          day = num2;
-        }
-        else if (num2 >= 1 && num2 <= 12 && num1 >= 1 && num1 <= 31)
-        {
-          // Could be YYYY/DD/MM
-          day = num1;
-          month = num2;
-        }
-        else
-        {
-          return false;
-        }
-      }
-      // Check if last number is clearly a year (> 31)
-      else if (num2 > 31)
-      {
-        // Format: DD/MM/YYYY or MM/DD/YYYY
-        year = num2;
-
-        // Determine which is month and which is day
-        if (num0 >= 1 && num0 <= 31 && num1 >= 1 && num1 <= 12)
-        {
-          // Could be DD/MM/YYYY
-          day = num0;
-          month = num1;
-        }
-        else if (num1 >= 1 && num1 <= 31 && num0 >= 1 && num0 <= 12)
-        {
-          // Could be MM/DD/YYYY
-          month = num0;
-          day = num1;
-        }
-        else
-        {
-          return false;
-        }
-      }
-      // All numbers <= 31, ambiguous - use cultural convention
-      else
-      {
-        // For Arabic script (RTL), default to YYYY/MM/DD
-        // For Latin script (LTR), default to DD/MM/YYYY
-        KurdishTextDirection defaultDirection = isArabicScript
-          ? KurdishTextDirection.RightToLeft
-          : KurdishTextDirection.LeftToRight;
-
-        if (defaultDirection == KurdishTextDirection.RightToLeft)
-        {
-          // RTL: year/month/day
-          year = num0;
-          month = num1;
-          day = num2;
-        }
-        else
-        {
-          // LTR: day/month/year
-          day = num0;
-          month = num1;
-          year = num2;
-        }
+        (day, month) = (month, day);
       }
 
       // Validate ranges

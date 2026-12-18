@@ -53,8 +53,8 @@ namespace KurdishCalendar.Tests.Calendar
     [Fact]
     public void Constructor_WithLeapYearDay30InMonth12_ShouldSucceed()
     {
-      // Arrange - Year 2728 is a leap year (position 22 in cycle)
-      int leapYear = 2728;
+      // Arrange - Year 2727 is a leap year
+      int leapYear = 2727;
 
       // Act
       KurdishDate date = new KurdishDate(leapYear, 12, 30);
@@ -339,13 +339,13 @@ namespace KurdishCalendar.Tests.Calendar
     public void AddYears_FromLeapYearDay30ToNonLeapYear_ShouldClampToDay29()
     {
       // Arrange - Leap year with day 30 in month 12
-      KurdishDate date = new KurdishDate(2728, 12, 30);
+      KurdishDate date = new KurdishDate(2727, 12, 30);
 
       // Act - Move to non-leap year
       KurdishDate result = date.AddYears(1);
 
       // Assert - Should clamp to day 29
-      Assert.Equal(2729, result.Year);
+      Assert.Equal(2728, result.Year);
       Assert.Equal(12, result.Month);
       Assert.Equal(29, result.Day);
     }
@@ -503,8 +503,8 @@ namespace KurdishCalendar.Tests.Calendar
     [Fact]
     public void IsLeapYear_ForLeapYear_ShouldReturnTrue()
     {
-      // Arrange - Year 2728 is position 22 in 33-year cycle (leap year)
-      KurdishDate date = new KurdishDate(2728, 1, 1);
+      // Arrange - Year 2727 includes 29 February 2028
+      KurdishDate date = new KurdishDate(2727, 1, 1);
 
       // Act & Assert
       Assert.True(date.IsLeapYear);
@@ -682,15 +682,14 @@ namespace KurdishCalendar.Tests.Calendar
     [Fact]
     public void EdgeCase_LastDayOfLeapYear_ShouldBeDay30()
     {
-      // Arrange - Test day 29 of leap year (day 30 has Nowruz boundary issues with fixed 21 March)
-      KurdishDate date = new KurdishDate(2728, 12, 29);
+      KurdishDate date = new KurdishDate(2727, 12, 30);
 
       // Act
       DateTime gregorian = date.ToDateTime();
       KurdishDate roundTrip = KurdishDate.FromDateTime(gregorian);
 
       // Assert
-      Assert.Equal(29, date.Day);
+      Assert.Equal(30, date.Day);
       Assert.True(date.IsLeapYear);
       Assert.Equal(date, roundTrip);
     }
