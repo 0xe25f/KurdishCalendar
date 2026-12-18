@@ -478,24 +478,18 @@ public static class TestUtilities
 }
 ```
 
-## Performance Benchmarks
+## Equinox cache example
 
-Performance tests verify acceptable execution times:
+This xUnit example checks that repeated lookups return the same estimate. See [Timing equinox lookups](../../docs/testing.md#timing-equinox-lookups) to measure elapsed time on your machine.
 
 ```csharp
 [Fact]
-[Trait("Category", "Performance")]
-public void DateCreation_CompletesInReasonableTime()
+public void GetEquinoxMomentUtc_RepeatedLookup_ReturnsSameEstimate()
 {
-  var stopwatch = System.Diagnostics.Stopwatch.StartNew();
-  
-  for (int i = 0; i < 10000; i++)
-  {
-    var date = new KurdishDate(2725, 6, 15);
-  }
-  
-  stopwatch.Stop();
-  Assert.True(stopwatch.ElapsedMilliseconds < 100);
+  DateTime first = KurdishAstronomicalDate.GetEquinoxMomentUtc(2725);
+  DateTime second = KurdishAstronomicalDate.GetEquinoxMomentUtc(2725);
+
+  Assert.Equal(first, second);
 }
 ```
 

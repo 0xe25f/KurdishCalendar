@@ -13,6 +13,8 @@ The Kurdish Calendar library supports formatting Gregorian calendar dates with K
 
 ## Compatibility in 1.1.0
 
+The month tables show the exact strings returned by the standalone formatters and `KurdishCultureInfo`. For example, the Sorani Arabic name for May is `ئايار`. Use the same spelling when parsing a date.
+
 Both Gregorian formatters throw `ArgumentException` for an undefined `ScriptType`, including when the format contains only numbers. Both `FormatShort` and `FormatLong` pad the year to four digits using the selected script. For custom formats, use `yyyy` to preserve the same behaviour.
 
 In the standalone Sorani formatter, `MMM`, `FormatShort` and `GetMonthName` with `abbreviated: true` use the same short names. The Sorani Gregorian Arabic parser accepts both the standalone and culture abbreviations.
@@ -49,18 +51,18 @@ December remains `كان١` in both sets.
 
 | Month | Latin | Arabic |
 |-------|-------|--------|
-| January | Kanûnî Duhem | کانونی دووەم |
+| January | Kanûnî Duhem | كانونى دووەم |
 | February | Şubat | شوبات |
 | March | Adar | ئادار |
-| April | Nîsan | نیسان |
-| May | Ayar | ئایار |
-| June | Hûzeyran | حوزەیران |
+| April | Nîsan | نيسان |
+| May | Ayar | ئايار |
+| June | Hûzeyran | حوزەيران |
 | July | Temmûz | تەمووز |
 | August | Ab | ئاب |
-| September | Eylûl | ئەیلول |
-| October | Tişrînî Yekem | تشرینی یەکەم |
-| November | Tişrînî Duhem | تشرینی دووەم |
-| December | Kanûnî Yekem | کانونی یەکەم |
+| September | Eylûl | ئەيلول |
+| October | Tişrînî Yekem | تشرينى يەكەم |
+| November | Tişrînî Duhem | تشرينى دووەم |
+| December | Kanûnî Yekem | كانونى يەكەم |
 
 ### Basic Usage
 
@@ -79,7 +81,7 @@ string arabicFormatted = gregorian.ToSoraniGregorian(
   GregorianSoraniFormatter.ScriptType.Arabic
 );
 Console.WriteLine(arabicFormatted);
-// Output: "٢٨ کانونی دووەم ٢٠٢٥"
+// Output: "٢٠٢٥ كانونى دووەم ٢٨"
 ```
 
 ### Format Methods
@@ -120,7 +122,7 @@ string monthAbbr = date.GetSoraniMonthName(abbreviated: true);
 string monthArabic = date.GetSoraniMonthName(
   GregorianSoraniFormatter.ScriptType.Arabic
 );
-// Output: "کانونی یەکەم"
+// Output: "كانونى يەكەم"
 ```
 
 ## Kurmanji Gregorian Formatting
@@ -139,7 +141,7 @@ string monthArabic = date.GetSoraniMonthName(
 | June | Hezîran | حەزیران |
 | July | Tîrmeh | تیرمەه |
 | August | Tebax | تەباخ |
-| September | Eylûl | ئەیلووڵ |
+| September | Eylûl | ئەیلوول |
 | October | Çiriya Êkê | چریا ێکێ |
 | November | Çiriya Duyê | چریا دویێ |
 | December | Kanûna Êkê | کانوونا ێکێ |
@@ -159,7 +161,7 @@ string arabicFormatted = gregorian.ToKurmanjiGregorian(
   GregorianKurmanjiFormatter.ScriptType.Arabic
 );
 Console.WriteLine(arabicFormatted);
-// Output: "٢٨ کانوونا دویێ ٢٠٢٥"
+// Output: "٢٠٢٥ کانوونا دویێ ٢٨"
 ```
 
 ### Format Methods
@@ -276,7 +278,7 @@ string latin = date.ToSoraniGregorianLong();
 string arabic = date.ToSoraniGregorianLong(
   GregorianSoraniFormatter.ScriptType.Arabic
 );
-// Output: "٢٠٢٥ ئایار ١٥"
+// Output: "٢٠٢٥ ئايار ١٥"
 ```
 
 ### Overriding Text Direction
@@ -304,7 +306,7 @@ string ltrArabic = GregorianSoraniFormatter.FormatLong(
   GregorianSoraniFormatter.ScriptType.Arabic,
   KurdishTextDirection.LeftToRight
 );
-// Output: "١٥ ئایار ٢٠٢٥"
+// Output: "١٥ ئايار ٢٠٢٥"
 
 // Force RTL for Latin script
 string rtlLatin = GregorianSoraniFormatter.FormatLong(
@@ -317,7 +319,7 @@ string rtlLatin = GregorianSoraniFormatter.FormatLong(
 
 ## Arabic Script Numerals
 
-Arabic script formatting uses Eastern Arabic-Indic numerals (٠-٩):
+Arabic script formatting uses Arabic-Indic numerals (٠-٩):
 
 ```csharp
 DateTime date = new DateTime(2025, 12, 28);
@@ -325,7 +327,7 @@ DateTime date = new DateTime(2025, 12, 28);
 string formatted = date.ToKurmanjiGregorian(
   GregorianKurmanjiFormatter.ScriptType.Arabic
 );
-// Output: "٢٨ کانوونا ێکێ ٢٠٢٥"
+// Output: "٢٠٢٥ کانوونا ێکێ ٢٨"
 ```
 
 **Numeral Mapping:**
@@ -337,10 +339,10 @@ string formatted = date.ToKurmanjiGregorian(
 ### Document Header
 
 ```csharp
-public string GenerateDocumentHeader(DateTime issueDate, bool useSorani)
+static string GenerateDocumentHeader(DateTime issueDate, bool useSorani)
 {
   string dateFormatted;
-  
+
   if (useSorani)
   {
     dateFormatted = issueDate.ToSoraniGregorianLong();
@@ -349,37 +351,19 @@ public string GenerateDocumentHeader(DateTime issueDate, bool useSorani)
   {
     dateFormatted = issueDate.ToKurmanjiGregorianLong();
   }
-  
+
   return $"Document issued on: {dateFormatted}";
 }
 
 // Usage
-DateTime today = DateTime.Today;
-string header = GenerateDocumentHeader(today, useSorani: true);
+DateTime issued = new DateTime(2024, 12, 30);
+string header = GenerateDocumentHeader(issued, useSorani: true);
 // Output: "Document issued on: 30 Kanûnî Yekem 2024"
 ```
 
 ### Invoice Formatting
 
 ```csharp
-public class Invoice
-{
-  public DateTime InvoiceDate { get; set; }
-  public DateTime DueDate { get; set; }
-  
-  public string FormatInvoiceDates(bool useArabicScript)
-  {
-    var script = useArabicScript 
-      ? GregorianKurmanjiFormatter.ScriptType.Arabic 
-      : GregorianKurmanjiFormatter.ScriptType.Latin;
-    
-    string invoiceDateStr = InvoiceDate.ToKurmanjiGregorian(script, "dd MMMM yyyy");
-    string dueDateStr = DueDate.ToKurmanjiGregorian(script, "dd MMMM yyyy");
-    
-    return $"Invoice Date: {invoiceDateStr}\nDue Date: {dueDateStr}";
-  }
-}
-
 // Usage
 var invoice = new Invoice
 {
@@ -391,22 +375,40 @@ Console.WriteLine(invoice.FormatInvoiceDates(useArabicScript: false));
 // Output:
 // Invoice Date: 15 Kanûna Duyê 2025
 // Due Date: 15 Şubat 2025
+
+public class Invoice
+{
+  public DateTime InvoiceDate { get; set; }
+  public DateTime DueDate { get; set; }
+
+  public string FormatInvoiceDates(bool useArabicScript)
+  {
+    var script = useArabicScript
+      ? GregorianKurmanjiFormatter.ScriptType.Arabic
+      : GregorianKurmanjiFormatter.ScriptType.Latin;
+
+    string invoiceDateStr = InvoiceDate.ToKurmanjiGregorian(script, "dd MMMM yyyy");
+    string dueDateStr = DueDate.ToKurmanjiGregorian(script, "dd MMMM yyyy");
+
+    return $"Invoice Date: {invoiceDateStr}\nDue Date: {dueDateStr}";
+  }
+}
 ```
 
 ### Calendar Display
 
 ```csharp
-public void DisplayMonthCalendar(int year, int month, bool useSorani)
+static void DisplayMonthCalendar(int year, int month, bool useSorani)
 {
   DateTime firstDay = new DateTime(year, month, 1);
-  
+
   string monthName = useSorani
     ? firstDay.GetSoraniMonthName()
     : firstDay.GetKurmanjiMonthName();
-  
+
   Console.WriteLine($"{monthName} {year}");
   Console.WriteLine("Su Mo Tu We Th Fr Sa");
-  
+
   // Display calendar grid...
 }
 
@@ -421,12 +423,12 @@ DisplayMonthCalendar(2025, 5, useSorani: true);
 ### Bilingual Date Display
 
 ```csharp
-public string FormatBilingualDate(DateTime date)
+static string FormatBilingualDate(DateTime date)
 {
   string sorani = date.ToSoraniGregorianLong();
   string kurmanji = date.ToKurmanjiGregorianLong();
   string gregorian = date.ToString("dd MMMM yyyy"); // English
-  
+
   return $"{sorani} / {kurmanji}\n{gregorian}";
 }
 
@@ -534,6 +536,7 @@ public string FormatDate(DateTime date, ScriptPreference script)
 ### 3. Match Format to Purpose
 
 ```csharp
+DateTime date = new DateTime(2025, 5, 15);
 // Short format for space-constrained UIs
 string uiDate = date.ToSoraniGregorianShort();
 

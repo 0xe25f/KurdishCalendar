@@ -27,8 +27,7 @@ The Kurdish Calendar library provides two calendar types:
 
 ### Use Simplified Dates For:
 
-✅ **General Applications** — Most everyday use cases (99.9% of applications)
-✅ **Performance-Critical Code** — When speed is essential
+✅ **General Applications** — Schedules and reminders that use a fixed 21 March start
 ✅ **Historical Records** — When exact equinox timing is unknown
 ✅ **User Interfaces** — Simple date pickers and displays
 ✅ **Data Storage** — Predictable date representations
@@ -254,13 +253,11 @@ KurdishAstronomicalDate.ClearEquinoxCache(2025); // Gregorian year for Kurdish 2
 KurdishAstronomicalDate.ClearEquinoxCache();
 ```
 
-### Performance Comparison
+### When the cache is used
 
-| Operation | Simplified | Astronomical (uncached) | Astronomical (cached) |
-|-----------|-----------|------------------------|----------------------|
-| Date creation | ~5μs | ~50μs | ~0.1μs |
-| Conversion to Gregorian | ~0.1μs | ~0.1μs | ~0.1μs |
-| Leap year check | ~0.1μs | ~50μs (first time) | ~0.1μs |
+Constructing a date from a Kurdish year, month and day only requires a leap-year check for month 12. The astronomical calculation compares consecutive local Newroz dates and uses the cached equinox estimates when available.
+
+To measure an equinox lookup, call `GetEquinoxMomentUtc` directly. See [Timing equinox lookups](testing.md#timing-equinox-lookups).
 
 ## Validation and Accuracy
 
@@ -273,6 +270,10 @@ Astronomical dates support Kurdish years 701–3700, corresponding to equinox ye
 ### Cultural Event Planner
 
 ```csharp
+// Usage
+var planner = new NewrozPlanner();
+planner.PlanNewrozCelebration(2726, 44.0); // Erbil
+
 public class NewrozPlanner
 {
   public void PlanNewrozCelebration(int year, double longitude)
@@ -288,10 +289,6 @@ public class NewrozPlanner
     Console.WriteLine($"Kurdish Date: {newroz.ToString("D", KurdishDialect.SoraniLatin)}");
   }
 }
-
-// Usage
-var planner = new NewrozPlanner();
-planner.PlanNewrozCelebration(2726, 44.0); // Erbil
 ```
 
 ### Multi-Location Coordination
@@ -323,20 +320,20 @@ public void CompareNewrozDates(int year)
 ### Leap Year Analysis
 
 ```csharp
-public void AnalyseLeapYears(int startYear, int endYear)
+static void AnalyseLeapYears(int startYear, int endYear)
 {
   Console.WriteLine("Year | Simplified | Astronomical | Match?");
   Console.WriteLine("-----|------------|--------------|-------");
-  
+
   for (int year = startYear; year <= endYear; year++)
   {
     var simplified = new KurdishDate(year, 1, 1);
     var astronomical = KurdishAstronomicalDate.FromErbil(year, 1, 1);
-    
+
     bool simpLeap = simplified.IsLeapYear;
     bool astroLeap = astronomical.IsLeapYear;
     bool match = simpLeap == astroLeap;
-    
+
     Console.WriteLine($"{year} | {simpLeap,-10} | {astroLeap,-12} | {(match ? "✓" : "✗")}");
   }
 }

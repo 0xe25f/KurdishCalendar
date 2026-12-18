@@ -34,7 +34,7 @@ The Kurdish Calendar library provides:
 1. **Kurdish Calendar Support** — Full implementation of the Kurdish solar calendar system
 2. **Multi-Dialect** — Sorani, Kurmanji, and Hawrami dialects
 3. **Multi-Script** — Both Latin and Arabic scripts
-4. **Dual Precision** — Standard (fast) and astronomical (precise) date calculations
+4. **Dual Precision** — Choose a fixed 21 March start or an estimated spring equinox
 5. **Gregorian Integration** — Format Gregorian dates with Kurdish month names
 
 ## Calendar System Overview
@@ -53,8 +53,6 @@ The Kurdish calendar is a solar calendar based on the Solar Hijri system:
 **KurdishDate** — Simplified calculation
 - Uses fixed 21 March for Nowruz
 - Leap years include 29 February
-- Fast and predictable
-- Suitable for 99.9% of applications
 
 **KurdishAstronomicalDate** — Astronomical precision
 - Calculates actual spring equinox using Jean Meeus algorithms
@@ -101,7 +99,7 @@ Console.WriteLine(newroz.ToString("D", KurdishDialect.SoraniLatin));
 // Output: "1 Xakelêwe 2725"
 
 Console.WriteLine(newroz.ToString("D", KurdishDialect.SoraniArabic));
-// Output: "١ خاکەلێوە ٢٧٢٥"
+// Output: "٢٧٢٥ خاکەلێوە ١"
 
 // Convert to Gregorian
 DateTime gregorian = newroz.ToDateTime();
@@ -132,7 +130,6 @@ Console.WriteLine(gregorian.ToString("yyyy-MM-dd"));
 - Uses fixed 21 March for Nowruz
 - Leap years include 29 February
 - Validated for internal consistency
-- Fast and predictable
 
 ### Astronomical Dates
 - Jean Meeus algorithms from "Astronomical Algorithms" (1998)

@@ -4,8 +4,8 @@
 
 ```
 Standard (KurdishDate)           Astronomical (KurdishAstronomicalDate)
-├─ 99.9% of use cases            ├─ Cultural ceremony timing
-├─ Fast & predictable            ├─ Legal/official documents
+├─ Birthday reminders            ├─ Cultural ceremony timing
+├─ Recurring schedules           ├─ Legal/official documents
 ├─ 21 March Nowruz               ├─ Academic research
 └─ Simple applications           └─ Cross-calendar sync
 ```
@@ -30,6 +30,9 @@ var custom = KurdishAstronomicalDate.FromLongitude(2725, 1, 1, 44.0);
 ## Converting
 
 ```csharp
+KurdishDate standard = new KurdishDate(2725, 1, 1);
+var astro = KurdishAstronomicalDate.FromErbil(2725, 1, 1);
+
 // Standard → Astronomical
 KurdishAstronomicalDate a1 = standard.ToAstronomical();             // Lossless
 KurdishAstronomicalDate a2 = standard.ToAstronomicalRecalculated(); // Informational
@@ -39,7 +42,7 @@ KurdishDate s1 = astro.ToSimplifiedDate();            // Lossless
 KurdishDate s2 = astro.ToStandardDateRecalculated();  // Informational
 
 // Both → Gregorian
-DateTime gregorian = date.ToDateTime();
+DateTime gregorian = standard.ToDateTime();
 ```
 
 ## Lossless vs Informational
@@ -78,12 +81,7 @@ KurdishAstronomicalDate.ClearEquinoxCache();
 KurdishAstronomicalDate.ClearEquinoxCache(2025);
 ```
 
-## Performance
-
-- Standard date creation: **~5μs**
-- Astronomical (uncached): **~50μs**
-- Astronomical (cached): **~0.1μs**
-- Conversions: **~0.1μs** (lossless)
+The cache stores one UTC equinox estimate per Gregorian year. For example, `GetEquinoxMomentUtc(2725)` uses the entry for 2025. All longitudes share that entry.
 
 ## Common Patterns
 
@@ -124,14 +122,8 @@ ProcessDate(new KurdishAstronomicalDate(2725, 1, 1));
 
 ## Gotchas
 
-❌ **Don't** create astronomical dates in tight loops without caching consideration
-The concurrent cache shares UTC estimates between locations.
-
 ❌ **Don't** assume Erbil and Tehran dates are always the same
 ✅ **Do** test for your specific years and locations
-
-❌ **Don't** use astronomical dates for performance-critical paths
-✅ **Do** use standard dates unless you need astronomical precision
 
 ❌ **Don't** forget longitude affects which day Nowroz falls on
 ✅ **Do** specify the correct reference location for your use case

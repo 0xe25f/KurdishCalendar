@@ -152,7 +152,7 @@ cd KurdishCalendar
 ### Run All Tests
 
 ```bash
-cd KurdishCalendar.Tests
+cd tests/KurdishCalendar.Tests
 dotnet test
 ```
 
@@ -163,7 +163,6 @@ Total tests: 499
 Passed: 499
 Failed: 0
 Skipped: 0
-Total time: ~2.5 seconds
 ```
 
 ### Run Specific Test Category
@@ -396,30 +395,24 @@ jobs:
 
 ## Performance Testing
 
-### Benchmarks
+### Timing equinox lookups
+
+Run this example in isolation. Clearing the cache affects the whole process. The cache key is the Gregorian year 2025, which corresponds to Kurdish year 2725. Timings vary with the machine and runtime warm-up.
 
 ```csharp
-[Benchmark]
-public void SimplifiedDateCreation()
-{
-  var date = new KurdishDate(2725, 6, 15);
-}
-// Result: ~5μs per operation
+const int year = 2725;
+KurdishAstronomicalDate.ClearEquinoxCache(2025);
 
-[Benchmark]
-public void AstronomicalDateCreation_Uncached()
-{
-  KurdishAstronomicalDate.ClearEquinoxCache();
-  var date = KurdishAstronomicalDate.FromErbil(2725, 6, 15);
-}
-// Result: ~50μs per operation
+var timer = System.Diagnostics.Stopwatch.StartNew();
+DateTime first = KurdishAstronomicalDate.GetEquinoxMomentUtc(year);
+timer.Stop();
+Console.WriteLine($"First lookup: {timer.ElapsedTicks} ticks");
 
-[Benchmark]
-public void AstronomicalDateCreation_Cached()
-{
-  var date = KurdishAstronomicalDate.FromErbil(2725, 6, 15);
-}
-// Result: ~0.1μs per operation
+timer.Restart();
+DateTime cached = KurdishAstronomicalDate.GetEquinoxMomentUtc(year);
+timer.Stop();
+Console.WriteLine($"Cached lookup: {timer.ElapsedTicks} ticks");
+Console.WriteLine(first == cached); // True
 ```
 
 ## Edge Cases Tested
@@ -498,11 +491,18 @@ When reporting bugs, please include:
 
 **Code**:
 ```csharp
-var date = new KurdishDate(2725, 13, 1);
+try
+{
+  var date = new KurdishDate(2725, 13, 1);
+}
+catch (ArgumentOutOfRangeException)
+{
+  Console.WriteLine("ArgumentOutOfRangeException");
+}
 ```
 
 * **Expected**: ArgumentOutOfRangeException
-* **Actual**: Date created with invalid month
+* **Actual**: Record the observed result here. Version 1.1.0 throws the expected exception.
 * **Additional Context**: ...
 
 ### Feature Requests

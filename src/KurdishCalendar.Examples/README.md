@@ -121,7 +121,7 @@ Console.WriteLine(date.ToString("dd MMMM yyyy", KurdishDialect.SoraniLatin));
 // Output: "15 Xermanan 2725"
 
 Console.WriteLine(date.ToString("dddd, d MMM yy", KurdishDialect.SoraniLatin));
-// Output: "Hênî, 15 Xer 25"
+// Output: "Şemme, 15 Xer 25"
 ```
 
 **MultiDialectFormatting.cs** — Formatting in different dialects
@@ -132,13 +132,13 @@ Console.WriteLine(date.ToString("D", KurdishDialect.SoraniLatin));
 // Output: "1 Xakelêwe 2725"
 
 Console.WriteLine(date.ToString("D", KurdishDialect.SoraniArabic));
-// Output: "١ خاکەلێوە ٢٧٢٥"
+// Output: "٢٧٢٥ خاکەلێوە ١"
 
 Console.WriteLine(date.ToString("D", KurdishDialect.HawramiLatin));
 // Output: "1 Newroz 2725"
 ```
 
-**ArabicScriptFormatting.cs** — Arabic script with Eastern Arabic-Indic numerals
+**ArabicScriptFormatting.cs** — Arabic script with Arabic-Indic numerals
 ```csharp
 KurdishDate date = new KurdishDate(2725, 6, 15);
 
@@ -146,7 +146,7 @@ Console.WriteLine(date.ToString("D", KurdishDialect.SoraniArabic));
 // Output: "٢٧٢٥ خەرمانان ١٥" (RTL)
 
 Console.WriteLine(date.ToString("d", KurdishDialect.SoraniArabic));
-// Output: "١٥/٠٦/٢٧٢٥" (LTR numeric)
+// Output: "٢٧٢٥/٦/١٥" (RTL numeric)
 ```
 
 ### 4. Parsing
@@ -234,7 +234,7 @@ string arabicFormatted = gregorian.ToSoraniGregorian(
   GregorianSoraniFormatter.ScriptType.Arabic
 );
 Console.WriteLine(arabicFormatted);
-// Output: "٢٨ کانونی دووەم ٢٠٢٥"
+// Output: "٢٠٢٥ كانونى دووەم ٢٨"
 ```
 
 **GregorianKurmanji.cs** — Formatting Gregorian dates with Kurmanji names
@@ -250,13 +250,13 @@ Console.WriteLine(formatted);
 
 **BirthdayReminder.cs** — Birthday tracking system
 ```csharp
-public void CheckBirthdays(List<Person> people)
+public void CheckBirthdays(List<(string Name, KurdishDate Birthday)> people)
 {
   KurdishDate today = KurdishDate.Today;
-  
+
   foreach (var person in people)
   {
-    if (person.Birthday.Month == today.Month && 
+    if (person.Birthday.Month == today.Month &&
         person.Birthday.Day == today.Day)
     {
       int age = today.Year - person.Birthday.Year;
@@ -268,22 +268,22 @@ public void CheckBirthdays(List<Person> people)
 
 **EventCalendar.cs** — Cultural event calendar
 ```csharp
+var events = new List<CulturalEvent>
+{
+  new CulturalEvent
+  {
+    Name = "Newroz",
+    Date = new KurdishDate(2725, 1, 1),
+    Description = "Kurdish New Year"
+  }
+};
+
 public class CulturalEvent
 {
   public string Name { get; set; }
   public KurdishDate Date { get; set; }
   public string Description { get; set; }
 }
-
-var events = new List<CulturalEvent>
-{
-  new CulturalEvent 
-  { 
-    Name = "Newroz", 
-    Date = new KurdishDate(2725, 1, 1),
-    Description = "Kurdish New Year" 
-  }
-};
 ```
 
 **AgriculturalPlanner.cs** — Agricultural planning system
@@ -355,14 +355,14 @@ Console.WriteLine($"2724 is leap: {nonLeap.IsLeapYear}");
 ```csharp
 KurdishDate endOfMonth = new KurdishDate(2725, 1, 31);
 KurdishDate nextDay = endOfMonth.AddDays(1);
-Console.WriteLine(nextDay); // 1/2/2725
+Console.WriteLine(nextDay); // 01/02/2725
 ```
 
 **YearBoundaries.cs** — Year transition handling
 ```csharp
 KurdishDate endOfYear = new KurdishDate(2724, 12, 29);
 KurdishDate nextDay = endOfYear.AddDays(1);
-Console.WriteLine(nextDay); // 1/1/2725 (Newroz)
+Console.WriteLine(nextDay); // 01/01/2725 (Newroz)
 ```
 
 ## Building the Examples

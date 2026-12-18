@@ -31,11 +31,10 @@ The exact date can vary by location due to time zones and longitude.
 ### Should I use KurdishDate or KurdishAstronomicalDate?
 
 **Use `KurdishDate` (simplified) for:**
-- General applications (99.9% of use cases)
+- Applications that use a fixed 21 March start
 - Birthday tracking
 - Historical records
 - User interfaces
-- Performance-critical code
 
 **Use `KurdishAstronomicalDate` for:**
 - Cultural ceremonies requiring exact timing
@@ -84,11 +83,11 @@ This can happen when:
 ```csharp
 // Simplified: Always 21 March
 KurdishDate simplified = new KurdishDate(2725, 1, 1);
-Console.WriteLine(simplified.ToDateTime()); // 2025-03-21
+Console.WriteLine(simplified.ToDateTime().ToString("yyyy-MM-dd")); // 2025-03-21
 
 // Astronomical: Actual equinox (might be 20 March)
 KurdishAstronomicalDate astro = KurdishAstronomicalDate.FromErbil(2725, 1, 1);
-Console.WriteLine(astro.ToDateTime()); // 2025-03-20
+Console.WriteLine(astro.ToDateTime().ToString("yyyy-MM-dd")); // 2025-03-20
 ```
 
 2. **Time zones**: The equinox occurs at a specific UTC moment, but the calendar date depends on local time zone
@@ -101,8 +100,8 @@ KurdishDate kurdish = new KurdishDate(2725, 6, 15);
 DateTime gregorian = kurdish.ToDateTime();
 
 // Gregorian → Kurdish
-DateTime gregorian = new DateTime(2025, 9, 6);
-KurdishDate kurdish = KurdishDate.FromDateTime(gregorian);
+DateTime source = new DateTime(2025, 9, 6);
+KurdishDate converted = KurdishDate.FromDateTime(source);
 ```
 
 ### Can I convert to/from other calendar systems?
@@ -129,7 +128,7 @@ date.ToString("D", KurdishDialect.SoraniLatin);
 
 // Sorani Arabic
 date.ToString("D", KurdishDialect.SoraniArabic);
-// Output: "١ خاکەلێوە ٢٧٢٥"
+// Output: "٢٧٢٥ خاکەلێوە ١"
 
 // Kurmanji Latin
 date.ToString("D", KurdishDialect.KurmanjiLatin);
@@ -161,7 +160,7 @@ See [Formatting Guide](formatting-and-parsing.md) for complete details.
 Use `TryParse` for safe parsing:
 
 ```csharp
-string userInput = GetUserInput();
+string userInput = "15/01/2725";
 
 if (KurdishDate.TryParse(userInput, KurdishDialect.SoraniLatin, out KurdishDate date))
 {
@@ -211,18 +210,11 @@ Console.WriteLine($"Astronomical leap: {astro.IsLeapYear}");
 
 ## Performance
 
-### Which is faster: KurdishDate or KurdishAstronomicalDate?
+### How should I measure calendar performance?
 
-**KurdishDate (Simplified):**
-- Date creation: ~5μs
-- Very fast and predictable
+Measure the operations your application uses. Constructing an astronomical date in months 1–11 from Kurdish date components does not calculate an equinox. Validating month 12, checking for a leap year and converting to a Gregorian date can use the equinox cache.
 
-**KurdishAstronomicalDate:**
-- Date creation (uncached): ~50μs
-- Date creation (cached): ~0.1μs
-- First equinox calculation is slower, subsequent calls are cached
-
-For most applications, the difference is negligible.
+For a repeatable comparison, [time the first and subsequent equinox lookups](testing.md#timing-equinox-lookups) separately.
 
 ### Should I cache dates?
 
@@ -266,7 +258,7 @@ string formatted = gregorian.ToSoraniGregorian();
 // Kurdish calendar
 KurdishDate kurdish = KurdishDate.FromDateTime(gregorian);
 Console.WriteLine(kurdish.ToString("D", KurdishDialect.SoraniLatin));
-// Output: "26 Befranbar 2724" (Different date entirely)
+// Output: "25 Befranbar 2724" (Different date entirely)
 ```
 
 ### When should I use Gregorian formatting?
@@ -346,14 +338,14 @@ Yes, but store as Gregorian DateTime in the database:
 public class Event
 {
   public int Id { get; set; }
-  
+
   // Store as DateTime in database
   public DateTime EventDateGregorian { get; set; }
-  
+
   // Not mapped - computed from EventDateGregorian
-  [NotMapped]
-  public KurdishDate EventDateKurdish 
-  { 
+  [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+  public KurdishDate EventDateKurdish
+  {
     get => KurdishDate.FromDateTime(EventDateGregorian);
     set => EventDateGregorian = value.ToDateTime();
   }
@@ -367,10 +359,13 @@ public class Event
 You're trying to create an invalid date:
 
 ```csharp
-// Wrong - Month 13 doesn't exist
-var date = new KurdishDate(2725, 13, 1);
+// Month 13 is invalid. Check the input before constructing a date.
+int month = 13;
+if (month is < 1 or > 12)
+{
+  Console.WriteLine("Month must be between 1 and 12.");
+}
 
-// Correct
 var date = new KurdishDate(2725, 12, 1);
 ```
 
@@ -382,6 +377,8 @@ Parsing failed. Check:
 3. Month names are spelled correctly
 
 ```csharp
+string input = "invalid";
+KurdishDialect dialect = KurdishDialect.SoraniLatin;
 // Use TryParse to handle errors gracefully
 if (!KurdishDate.TryParse(input, dialect, out KurdishDate date))
 {
@@ -398,8 +395,8 @@ Check if you're mixing simplified and astronomical dates:
 KurdishDate simplified = new KurdishDate(2725, 1, 1);
 KurdishAstronomicalDate astro = KurdishAstronomicalDate.FromErbil(2725, 1, 1);
 
-Console.WriteLine(simplified.ToDateTime());  // 2025-03-21
-Console.WriteLine(astro.ToDateTime());       // 2025-03-20 (actual equinox)
+Console.WriteLine(simplified.ToDateTime().ToString("yyyy-MM-dd"));  // 2025-03-21
+Console.WriteLine(astro.ToDateTime().ToString("yyyy-MM-dd"));       // 2025-03-20 (actual equinox)
 ```
 
 ### Arabic script or numerals not displaying correctly
@@ -407,7 +404,7 @@ Console.WriteLine(astro.ToDateTime());       // 2025-03-20 (actual equinox)
 Ensure you're using:
 1. UTF-8 encoding in your files
 2. UTF-8 output (some terminals do not support RTL)
-2. Font that supports Eastern Arabic-Indic numerals
+2. Font that supports Arabic-Indic numerals
 3. Correct dialect (e.g., `SoraniArabic` not `SoraniLatin`)
 
 ## Getting Help

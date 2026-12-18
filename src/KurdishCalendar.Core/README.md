@@ -57,7 +57,7 @@ Console.WriteLine(newroz.ToString("D", KurdishDialect.SoraniLatin));
 // Output: "1 Xakelêwe 2725"
 
 Console.WriteLine(newroz.ToString("D", KurdishDialect.SoraniArabic));
-// Output: "١ خاکەلێوە ٢٧٢٥"
+// Output: "٢٧٢٥ خاکەلێوە ١"
 
 // Convert to Gregorian
 DateTime gregorian = newroz.ToDateTime();
@@ -85,7 +85,7 @@ KurdishDate nextMonth = date.AddMonths(1);
 KurdishDate nextYear = date.AddYears(1);
 
 // Calculate differences
-int days = date2.DaysDifference(date1);
+int days = tomorrow.DaysDifference(date); // 1
 
 // Properties
 int year = date.Year;
@@ -141,7 +141,7 @@ date.ToString("dd MMMM yyyy", KurdishDialect.SoraniLatin);
 // Output: "15 Xermanan 2725"
 
 date.ToString("dddd, d MMMM yyyy", KurdishDialect.SoraniLatin);
-// Output: "Hênî, 15 Xermanan 2725"
+// Output: "Şemme, 15 Xermanan 2725"
 ```
 
 ### Gregorian Formatting
@@ -163,7 +163,7 @@ string kurmanji = gregorian.ToKurmanjiGregorian();
 string arabicSorani = gregorian.ToSoraniGregorian(
   GregorianSoraniFormatter.ScriptType.Arabic
 );
-// Output: "١٥ ئایار ٢٠٢٥"
+// Output: "٢٠٢٥ ئايار ١٥"
 ```
 
 ## Parsing
@@ -243,8 +243,6 @@ The Kurdish calendar is a solar calendar based on the Solar Hijri system:
 
 - Uses fixed 21 March for Nowruz
 - Leap years include 29 February
-- Fast and predictable
-- Suitable for 99.9% of applications
 
 ### Astronomical Dates (KurdishAstronomicalDate)
 
@@ -260,12 +258,9 @@ The Kurdish calendar is a solar calendar based on the Solar Hijri system:
 - All dialect/script combinations tested
 - Edge cases and boundary conditions covered
 
-## Performance
+## Equinox caching
 
-| Operation | Simplified | Astronomical (uncached) | Astronomical (cached) |
-|-----------|-----------|------------------------|----------------------|
-| Date creation | ~5μs | ~50μs | ~0.1μs |
-| Conversion to Gregorian | ~0.1μs | ~0.1μs | ~0.1μs |
+The library caches UTC equinox estimates by Gregorian year. Constructing an astronomical date from Kurdish date components uses this cache only for month 12, when validation requires a leap-year check. To measure lookup time, call `KurdishAstronomicalDate.GetEquinoxMomentUtc` with the same Kurdish year before and after the cache is populated.
 
 ## Requirements
 
@@ -293,7 +288,7 @@ Complete documentation available in the `/docs` directory:
 - [Astronomical Calculations](../../docs/astronomical-calculations.md)
 - [Gregorian Formatting](../../docs/gregorian-formatting.md)
 - [Testing](../../docs/testing.md)
-- [FAQ](docs/faq.md)
+- [FAQ](../../docs/faq.md)
 
 ## Examples Project
 

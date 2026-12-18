@@ -21,7 +21,7 @@ The library supports three major Kurdish dialects (Sorani, Kurmanji, and Hawrami
 | **Gregorian Calendar** | Sorani | ✓ | ✓ |
 | | Kurmanji | ✓ | ✓ |
 
-Total: 10 dialect/script combinations
+The ten combinations above use the month names returned by `KurdishCalendar.Core` 1.1.0. When parsing Arabic-script dates, copy the exact spelling for the chosen dialect. Visually similar letters can have different Unicode values.
 
 ## Kurdish Calendar Dialects
 
@@ -89,7 +89,7 @@ Console.WriteLine(date.ToString("D", KurdishDialect.SoraniLatin));
 
 // Sorani Arabic
 Console.WriteLine(date.ToString("D", KurdishDialect.SoraniArabic));
-// Output: "١ خاکەلێوە ٢٧٢٥"
+// Output: "٢٧٢٥ خاکەلێوە ١"
 ```
 
 ### Kurmanji
@@ -112,7 +112,7 @@ Console.WriteLine(date.ToString("D", KurdishDialect.KurmanjiLatin));
 
 // Kurmanji Arabic
 Console.WriteLine(date.ToString("D", KurdishDialect.KurmanjiArabic));
-// Output: "١٥ خەرمانان ٢٧٢٥"
+// Output: "٢٧٢٥ خەرمانان ١٥"
 ```
 
 ### Hawrami
@@ -138,13 +138,13 @@ Hawrami (Gorani) is spoken in parts of Iraqi and Iranian Kurdistan.
 12. Siyawkam
 
 **Arabic Script:**
-1. نەوروز
+1. نەورۆز
 2. پاژەرەژ
 3. چێڵکڕ
 4. کۆپڕ
 5. گەلاوێژ
 6. ئاوەوەرە
-7. تارازیێ
+7. ترازیێ
 8. گەڵاخەزان
 9. کەڵەهەرز
 10. ئارگا
@@ -183,7 +183,7 @@ Console.WriteLine(date.ToString("D", KurdishDialect.HawramiLatin));
 
 // Hawrami Arabic
 Console.WriteLine(date.ToString("D", KurdishDialect.HawramiArabic));
-// Output: "١ نەوروز ٢٧٢٥"
+// Output: "٢٧٢٥ نەورۆز ١"
 ```
 
 ## Gregorian Calendar Dialects
@@ -211,18 +211,18 @@ Used for formatting Gregorian dates with Sorani Kurdish month names.
 12. Kanûnî Yekem (December)
 
 **Arabic Script:**
-1. کانونی دووەم (January)
+1. كانونى دووەم (January)
 2. شوبات (February)
 3. ئادار (March)
-4. نیسان (April)
-5. ئایار (May)
-6. حوزەیران (June)
+4. نيسان (April)
+5. ئايار (May)
+6. حوزەيران (June)
 7. تەمووز (July)
 8. ئاب (August)
-9. ئەیلول (September)
-10. تشرینی یەکەم (October)
-11. تشرینی دووەم (November)
-12. کانونی یەکەم (December)
+9. ئەيلول (September)
+10. تشرينى يەكەم (October)
+11. تشرينى دووەم (November)
+12. كانونى يەكەم (December)
 
 **Usage:**
 ```csharp
@@ -236,7 +236,7 @@ string formatted = gregorian.ToSoraniGregorian();
 string arabicFormatted = gregorian.ToSoraniGregorian(
   GregorianSoraniFormatter.ScriptType.Arabic
 );
-// Output: "١٥ کانونی دووەم ٢٠٢٥"
+// Output: "٢٠٢٥ كانونى دووەم ١٥"
 ```
 
 ### Kurmanji Gregorian
@@ -270,7 +270,7 @@ Used for formatting Gregorian dates with Kurmanji Kurdish month names.
 6. حەزیران (June)
 7. تیرمەه (July)
 8. تەباخ (August)
-9. ئەیلووڵ (September)
+9. ئەیلوول (September)
 10. چریا ێکێ (October)
 11. چریا دویێ (November)
 12. کانوونا ێکێ (December)
@@ -287,7 +287,7 @@ string formatted = gregorian.ToKurmanjiGregorian();
 string arabicFormatted = gregorian.ToKurmanjiGregorian(
   GregorianKurmanjiFormatter.ScriptType.Arabic
 );
-// Output: "١٥ گولان ٢٠٢٥"
+// Output: "٢٠٢٥ گولان ١٥"
 ```
 
 ## Script Systems
@@ -310,8 +310,8 @@ Console.WriteLine(date.ToString("D", KurdishDialect.SoraniLatin));
 
 **Characteristics:**
 - Right-to-Left (RTL) text direction for text
-- Left-to-Right (LTR) for numeric formats
-- Uses Eastern Arabic-Indic numerals (٠-٩)
+- Year/month/day order for the standard short date (`d`). Custom patterns follow their written order.
+- Uses Arabic-Indic numerals (٠-٩)
 - Kurdish-specific Arabic letters (گ, چ, پ, ڵ, ڕ, ێ, ۆ, وو, ە)
 
 **Numeral System:**
@@ -325,7 +325,7 @@ Console.WriteLine(date.ToString("D", KurdishDialect.SoraniArabic));
 // Output: "٢٧٢٥ خەرمانان ١٥" (RTL: year month day)
 
 Console.WriteLine(date.ToString("d", KurdishDialect.SoraniArabic));
-// Output: "١٥/٠٦/٢٧٢٥" (LTR: day/month/year)
+// Output: "٢٧٢٥/٦/١٥" (RTL: year/month/day)
 ```
 
 ## Choosing the Right Dialect
@@ -376,11 +376,11 @@ Console.WriteLine($"Hawrami Arabic:  {date.ToString("D", KurdishDialect.HawramiA
 
 // Output:
 // Sorani Latin:    1 Xakelêwe 2725
-// Sorani Arabic:   ١ خاکەلێوە ٢٧٢٥
+// Sorani Arabic:   ٢٧٢٥ خاکەلێوە ١
 // Kurmanji Latin:  1 Xakelêwe 2725
-// Kurmanji Arabic: ١ خاکەلێوە ٢٧٢٥
+// Kurmanji Arabic: ٢٧٢٥ خاکەلێوە ١
 // Hawrami Latin:   1 Newroz 2725
-// Hawrami Arabic:  ١ نەوروز ٢٧٢٥
+// Hawrami Arabic:  ٢٧٢٥ نەورۆز ١
 ```
 
 ### Try Parsing with Multiple Dialects
@@ -445,11 +445,12 @@ To verify month and day names match your regional usage:
 ### 1. Be Explicit About Dialect
 
 ```csharp
+KurdishDate date = new KurdishDate(2725, 6, 15);
 // Good - explicit dialect
 string formatted = date.ToString("D", KurdishDialect.SoraniLatin);
 
 // Avoid - relies on defaults
-string formatted = date.ToString("D");
+string defaultFormat = date.ToString("D");
 ```
 
 ### 2. Store Dialect Preference

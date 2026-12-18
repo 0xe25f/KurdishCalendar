@@ -56,7 +56,7 @@ KurdishDate backToKurdish = KurdishDate.FromDateTime(gregorian);
 DateTime explicitGregorian = (DateTime)kurdish;
 
 // Implicit conversion
-KurdishDate implicitKurdish = gregorian;  // Error: must be explicit
+KurdishDate implicitKurdish = gregorian;
 ```
 
 ### Accessing Properties
@@ -67,8 +67,8 @@ KurdishDate date = new KurdishDate(2725, 6, 15);
 Console.WriteLine($"Year: {date.Year}");               // 2725
 Console.WriteLine($"Month: {date.Month}");             // 6
 Console.WriteLine($"Day: {date.Day}");                 // 15
-Console.WriteLine($"Day of Week: {date.DayOfWeek}");   // e.g., Friday
-Console.WriteLine($"Day of Year: {date.DayOfYear}");   // 166
+Console.WriteLine($"Day of Week: {date.DayOfWeek}");   // Saturday
+Console.WriteLine($"Day of Year: {date.DayOfYear}");   // 170
 Console.WriteLine($"Is Leap Year: {date.IsLeapYear}"); // false
 ```
 
@@ -188,7 +188,7 @@ Console.WriteLine(format1);
 // Format: dddd, d MMMM yyyy
 string format2 = date.ToString("dddd, d MMMM yyyy", KurdishDialect.SoraniLatin);
 Console.WriteLine(format2);
-// Output: "Hênî, 15 Xermanan 2725"
+// Output: "Şemme, 15 Xermanan 2725"
 
 // Format: MMM d, yy
 string format3 = date.ToString("MMM d, yy", KurdishDialect.SoraniLatin);
@@ -214,7 +214,7 @@ Console.WriteLine($"Sorani Latin: {soraniLatin}");
 // Sorani Arabic
 string soraniArabic = date.ToString("D", KurdishDialect.SoraniArabic);
 Console.WriteLine($"Sorani Arabic: {soraniArabic}");
-// Output: "١ خاکەلێوە ٢٧٢٥"
+// Output: "٢٧٢٥ خاکەلێوە ١"
 
 // Kurmanji Latin
 string kurmanjiLatin = date.ToString("D", KurdishDialect.KurmanjiLatin);
@@ -224,7 +224,7 @@ Console.WriteLine($"Kurmanji Latin: {kurmanjiLatin}");
 // Kurmanji Arabic
 string kurmanjiArabic = date.ToString("D", KurdishDialect.KurmanjiArabic);
 Console.WriteLine($"Kurmanji Arabic: {kurmanjiArabic}");
-// Output: "١ خاکەلێوە ٢٧٢٥"
+// Output: "٢٧٢٥ خاکەلێوە ١"
 
 // Hawrami Latin
 string hawramiLatin = date.ToString("D", KurdishDialect.HawramiLatin);
@@ -234,7 +234,7 @@ Console.WriteLine($"Hawrami Latin: {hawramiLatin}");
 // Hawrami Arabic
 string hawramiArabic = date.ToString("D", KurdishDialect.HawramiArabic);
 Console.WriteLine($"Hawrami Arabic: {hawramiArabic}");
-// Output: "١ نەوروز ٢٧٢٥"
+// Output: "٢٧٢٥ نەورۆز ١"
 ```
 
 ### Right-to-Left Formatting
@@ -247,19 +247,19 @@ string arabicLong = date.ToString("D", KurdishDialect.SoraniArabic);
 Console.WriteLine(arabicLong);
 // Output: "٢٧٢٥ خەرمانان ١٥" (year month day)
 
-// Numeric format is always LTR
+// The standard short format also follows the script direction
 string arabicShort = date.ToString("d", KurdishDialect.SoraniArabic);
 Console.WriteLine(arabicShort);
-// Output: "١٥/٠٦/٢٧٢٥" (day/month/year)
+// Output: "٢٧٢٥/٦/١٥" (year/month/day)
 
-// Custom format with explicit direction
+// Custom patterns preserve the specified token order
 string custom = date.ToString(
-  "dd MMMM yyyy", 
+  "dd MMMM yyyy",
   KurdishDialect.SoraniArabic,
   KurdishTextDirection.RightToLeft
 );
 Console.WriteLine(custom);
-// Output: "٢٧٢٥ خەرمانان ١٥"
+// Output: "١٥ خەرمانان ٢٧٢٥"
 ```
 
 ## Parsing Examples
@@ -459,13 +459,13 @@ string arabicKurmanji = gregorian.ToKurmanjiGregorian(
   GregorianKurmanjiFormatter.ScriptType.Arabic
 );
 Console.WriteLine(arabicKurmanji);
-// Output: "2 کانوونا ێکێ 2025"
+// Output: "٢٠٢٥ کانوونا ێکێ ٢"
 
 string arabicSorani = gregorian.ToSoraniGregorian(
   GregorianSoraniFormatter.ScriptType.Arabic
 );
 Console.WriteLine(arabicSorani);
-// Output: "٢ کانونی یەکەم ٢٠٢٥"
+// Output: "٢٠٢٥ كانونى يەكەم ٢"
 ```
 
 ### Custom Gregorian Formats
@@ -520,6 +520,24 @@ Console.WriteLine(monthArabic);
 ### Birthday Reminder System
 
 ```csharp
+// Usage
+var people = new List<BirthdayReminder.Person>
+{
+  new BirthdayReminder.Person
+  {
+    Name = "Ahmed",
+    Birthday = new KurdishDate(2700, 6, 15)
+  },
+  new BirthdayReminder.Person
+  {
+    Name = "Leyla",
+    Birthday = new KurdishDate(2705, 1, 1)
+  }
+};
+
+var reminder = new BirthdayReminder();
+reminder.CheckBirthdays(people);
+
 public class BirthdayReminder
 {
   public class Person
@@ -531,38 +549,20 @@ public class BirthdayReminder
   public void CheckBirthdays(List<Person> people)
   {
     KurdishDate today = KurdishDate.Today;
-    
+
     foreach (var person in people)
     {
-      if (person.Birthday.Month == today.Month && 
+      if (person.Birthday.Month == today.Month &&
           person.Birthday.Day == today.Day)
       {
         Console.WriteLine($"Today is {person.Name}'s birthday!");
-        
+
         int age = today.Year - person.Birthday.Year;
         Console.WriteLine($"They are turning {age} years old.");
       }
     }
   }
 }
-
-// Usage
-var people = new List<BirthdayReminder.Person>
-{
-  new BirthdayReminder.Person 
-  { 
-    Name = "Ahmed", 
-    Birthday = new KurdishDate(2700, 6, 15) 
-  },
-  new BirthdayReminder.Person 
-  { 
-    Name = "Leyla", 
-    Birthday = new KurdishDate(2705, 1, 1) 
-  }
-};
-
-var reminder = new BirthdayReminder();
-reminder.CheckBirthdays(people);
 ```
 
 ### Cultural Event Calendar
@@ -620,24 +620,6 @@ public class EventCalendar
 ### Historical Timeline
 
 ```csharp
-public class HistoricalEvent
-{
-  public KurdishDate Date { get; set; }
-  public string Title { get; set; }
-  public string Description { get; set; }
-
-  public int YearsAgo()
-  {
-    KurdishDate today = KurdishDate.Today;
-    return today.Year - Date.Year;
-  }
-
-  public string FormatForDisplay(KurdishDialect dialect)
-  {
-    return $"{Date.ToString("D", dialect)} — {Title} ({YearsAgo()} years ago)";
-  }
-}
-
 // Usage
 var events = new List<HistoricalEvent>
 {
@@ -658,6 +640,24 @@ var events = new List<HistoricalEvent>
 foreach (var evt in events.OrderBy(e => e.Date))
 {
   Console.WriteLine(evt.FormatForDisplay(KurdishDialect.SoraniLatin));
+}
+
+public class HistoricalEvent
+{
+  public KurdishDate Date { get; set; }
+  public string Title { get; set; }
+  public string Description { get; set; }
+
+  public int YearsAgo()
+  {
+    KurdishDate today = KurdishDate.Today;
+    return today.Year - Date.Year;
+  }
+
+  public string FormatForDisplay(KurdishDialect dialect)
+  {
+    return $"{Date.ToString("D", dialect)} — {Title} ({YearsAgo()} years ago)";
+  }
 }
 ```
 

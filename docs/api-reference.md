@@ -115,7 +115,7 @@ public bool IsLeapYear { get; }
 ```csharp
 KurdishDate date = new KurdishDate(2725, 6, 15);
 Console.WriteLine(date.Year);        // 2725
-Console.WriteLine(date.DayOfYear);   // 166
+Console.WriteLine(date.DayOfYear);   // 170
 Console.WriteLine(date.IsLeapYear);  // false
 ```
 
@@ -535,15 +535,18 @@ public enum ScriptType
 
 ```csharp
 public static string GetMonthName(int month, ScriptType script = ScriptType.Latin, bool abbreviated = false)
-public static string Format(DateTime date, ScriptType script = ScriptType.Latin, string? format = null)
-public static string FormatShort(DateTime date, ScriptType script = ScriptType.Latin)
-public static string FormatLong(DateTime date, ScriptType script = ScriptType.Latin)
+public static string Format(DateTime date, ScriptType script = ScriptType.Latin, string? format = null,
+  KurdishTextDirection? textDirection = null)
+public static string FormatShort(DateTime date, ScriptType script = ScriptType.Latin,
+  KurdishTextDirection? textDirection = null)
+public static string FormatLong(DateTime date, ScriptType script = ScriptType.Latin,
+  KurdishTextDirection? textDirection = null)
 ```
 
 **Example:**
 ```csharp
 DateTime dt = new DateTime(2025, 12, 2);
-string formatted = GregorianKurmanjiFormatter.Format(dt, ScriptType.Latin, "dd MMMM yyyy");
+string formatted = GregorianKurmanjiFormatter.Format(dt, GregorianKurmanjiFormatter.ScriptType.Latin, "dd MMMM yyyy");
 // Output: "02 Kanûna Êkê 2025"
 ```
 
@@ -585,18 +588,21 @@ KurdishDate date = KurdishDateParser.Parse("15 Xakelêwe 2725", KurdishDialect.S
 ### DateTimeKurmanjiExtensions
 
 ```csharp
-public static string ToKurmanjiGregorian(this DateTime date, 
-  GregorianKurmanjiFormatter.ScriptType script = ScriptType.Latin,
-  string? format = null)
+public static string ToKurmanjiGregorian(this DateTime date,
+  GregorianKurmanjiFormatter.ScriptType script = GregorianKurmanjiFormatter.ScriptType.Latin,
+  string? format = null,
+  KurdishTextDirection? textDirection = null)
 
-public static string ToKurmanjiGregorianShort(this DateTime date, 
-  GregorianKurmanjiFormatter.ScriptType script = ScriptType.Latin)
+public static string ToKurmanjiGregorianShort(this DateTime date,
+  GregorianKurmanjiFormatter.ScriptType script = GregorianKurmanjiFormatter.ScriptType.Latin,
+  KurdishTextDirection? textDirection = null)
 
-public static string ToKurmanjiGregorianLong(this DateTime date, 
-  GregorianKurmanjiFormatter.ScriptType script = ScriptType.Latin)
+public static string ToKurmanjiGregorianLong(this DateTime date,
+  GregorianKurmanjiFormatter.ScriptType script = GregorianKurmanjiFormatter.ScriptType.Latin,
+  KurdishTextDirection? textDirection = null)
 
-public static string GetKurmanjiMonthName(this DateTime date, 
-  GregorianKurmanjiFormatter.ScriptType script = ScriptType.Latin,
+public static string GetKurmanjiMonthName(this DateTime date,
+  GregorianKurmanjiFormatter.ScriptType script = GregorianKurmanjiFormatter.ScriptType.Latin,
   bool abbreviated = false)
 ```
 
@@ -652,7 +658,7 @@ public enum KurdishMonth
   Xakelêwe = 1,
   Gulan = 2,
   Cozerdan = 3,
-  Pûşper = 4,
+  Puşper = 4,
   Gelawêj = 5,
   Xermanan = 6,
   Rezber = 7,
@@ -722,10 +728,9 @@ The equinox cache in `KurdishAstronomicalDate` uses thread-safe dictionary opera
 
 ## Performance Notes
 
-- **KurdishDate**: ~5μs per date creation
-- **KurdishAstronomicalDate** (uncached): ~50μs per date creation
-- **KurdishAstronomicalDate** (cached): ~0.1μs per date creation
-- Conversions (lossless): ~0.1μs
+`KurdishDate` uses a fixed 21 March start. Constructing a `KurdishAstronomicalDate` from year, month and day uses fixed month lengths for months 1–11. Month 12 requires a leap-year check using two consecutive Newroz dates.
+
+See [Timing equinox lookups](testing.md#timing-equinox-lookups) to measure first and repeated lookups separately.
 
 ## See Also
 

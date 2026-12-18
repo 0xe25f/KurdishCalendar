@@ -113,8 +113,8 @@ KurdishDate date = new KurdishDate(2725, 6, 15);
 int year = date.Year;           // 2725
 int month = date.Month;         // 6
 int day = date.Day;             // 15
-DayOfWeek dayOfWeek = date.DayOfWeek;  // e.g., Friday
-int dayOfYear = date.DayOfYear; // 166
+DayOfWeek dayOfWeek = date.DayOfWeek;  // Saturday
+int dayOfYear = date.DayOfYear; // 170
 bool isLeapYear = date.IsLeapYear;  // false
 ```
 
@@ -190,7 +190,7 @@ string custom1 = date.ToString("dd MMMM yyyy", KurdishDialect.SoraniLatin);
 // "15 Xermanan 2725"
 
 string custom2 = date.ToString("dddd, d MMMM yyyy", KurdishDialect.SoraniLatin);
-// "Hênî, 15 Xermanan 2725"
+// "Şemme, 15 Xermanan 2725"
 
 string custom3 = date.ToString("MMM d, yy", KurdishDialect.SoraniLatin);
 // "Xer 15, 25"
@@ -207,7 +207,7 @@ string soraniLatin = date.ToString("D", KurdishDialect.SoraniLatin);
 
 // Sorani (Arabic)
 string soraniArabic = date.ToString("D", KurdishDialect.SoraniArabic);
-// "١ خاکەلێوە ٢٧٢٥"
+// "٢٧٢٥ خاکەلێوە ١"
 
 // Kurmanji (Latin)
 string kurmanjiLatin = date.ToString("D", KurdishDialect.KurmanjiLatin);
@@ -246,7 +246,7 @@ KurdishDate date3 = KurdishDate.Parse(
 
 ```csharp
 // Use TryParse for user input
-string userInput = GetUserInput();
+string userInput = "15/01/2725";
 
 if (KurdishDate.TryParse(userInput, KurdishDialect.SoraniLatin, out KurdishDate date))
 {
@@ -338,7 +338,6 @@ Use astronomical dates when:
 
 Use simplified dates for:
 - General applications (calendars, schedulers, reminders)
-- Performance-critical code
 - When 21 March assumption is acceptable
 
 ### Converting Between Simplified and Astronomical
@@ -378,7 +377,7 @@ string sorani = gregorian.ToSoraniGregorian();
 string arabic = gregorian.ToKurmanjiGregorian(
   GregorianKurmanjiFormatter.ScriptType.Arabic
 );
-// "2 کانوونا ێکێ 2025"
+// "٢٠٢٥ کانوونا ێکێ ٢"
 ```
 
 ### Custom Formats
@@ -417,6 +416,8 @@ KurdishAstronomicalDate astroDate = KurdishAstronomicalDate.FromErbil(2725, 1, 1
 ### 2. Use Safe Parsing for User Input
 
 ```csharp
+string userInput = "15/01/2725";
+KurdishDialect dialect = KurdishDialect.SoraniLatin;
 // Always use TryParse for untrusted input
 if (KurdishDate.TryParse(userInput, dialect, out KurdishDate date))
 {
@@ -431,9 +432,10 @@ else
 ### 3. Store Dates in Gregorian Format
 
 ```csharp
+KurdishDate kurdishDate = new KurdishDate(2725, 1, 1);
 // Store Gregorian DateTime in database
 DateTime gregorian = kurdishDate.ToDateTime();
-SaveToDatabase(gregorian);
+// Persist gregorian in the date column.
 
 // Convert back when displaying
 KurdishDate displayDate = KurdishDate.FromDateTime(gregorian);
@@ -442,20 +444,21 @@ KurdishDate displayDate = KurdishDate.FromDateTime(gregorian);
 ### 4. Cache Astronomical Calculations
 
 ```csharp
-// Astronomical dates automatically cache equinox calculations
-// No manual caching needed
-var date1 = KurdishAstronomicalDate.FromErbil(2725, 1, 1); // Calculates
-var date2 = KurdishAstronomicalDate.FromErbil(2725, 6, 15); // Uses cache
+// Equinox calculations are cached by Gregorian year.
+DateTime first = KurdishAstronomicalDate.GetEquinoxMomentUtc(2725);
+DateTime cached = KurdishAstronomicalDate.GetEquinoxMomentUtc(2725);
+Console.WriteLine(first == cached); // True
 ```
 
 ### 5. Be Explicit with Dialects
 
 ```csharp
+KurdishDate date = new KurdishDate(2725, 6, 15);
 // Always specify the dialect explicitly
 string formatted = date.ToString("D", KurdishDialect.SoraniLatin);
 
 // Not recommended (uses default Sorani Latin)
-string formatted = date.ToString();
+string defaultFormat = date.ToString();
 ```
 
 ## Common Patterns
@@ -463,19 +466,21 @@ string formatted = date.ToString();
 ### Pattern 1: Birthday Reminder System
 
 ```csharp
+public record Person(string Name, KurdishDate BirthdayKurdish);
+
 public class BirthdayReminder
 {
   public void CheckBirthdays(List<Person> people)
   {
     KurdishDate today = KurdishDate.Today;
-    
+
     foreach (var person in people)
     {
       KurdishDate birthday = person.BirthdayKurdish;
-      
+
       if (birthday.Month == today.Month && birthday.Day == today.Day)
       {
-        SendBirthdayGreeting(person);
+        Console.WriteLine($"Happy birthday, {person.Name}!");
       }
     }
   }
@@ -511,7 +516,7 @@ public class AgriculturePlanner
   public string GetCurrentSeason()
   {
     KurdishDate today = KurdishDate.Today;
-    
+
     return today.Month switch
     {
       >= 1 and <= 3 => "Spring (Behar)",
@@ -521,12 +526,27 @@ public class AgriculturePlanner
       _ => "Unknown"
     };
   }
-  
+
   public List<string> GetPlantingRecommendations()
   {
     KurdishDate today = KurdishDate.Today;
-    // Return crops appropriate for current month
-    // ...
+
+    return today.Month switch
+    {
+      1 => new List<string> { "Wheat", "Barley", "Chickpeas" },
+      2 => new List<string> { "Lentils", "Vegetables" },
+      3 => new List<string> { "Melons", "Cucumbers" },
+      4 => new List<string> { "Tomatoes", "Peppers" },
+      5 => new List<string> { "Summer vegetables" },
+      6 => new List<string> { "Late summer crops" },
+      7 => new List<string> { "Autumn wheat" },
+      8 => new List<string> { "Winter vegetables" },
+      9 => new List<string> { "Garlic", "Onions" },
+      10 => new List<string> { "Winter wheat" },
+      11 => new List<string> { "Cover crops" },
+      12 => new List<string> { "Planning for spring" },
+      _ => new List<string>()
+    };
   }
 }
 ```

@@ -12,14 +12,14 @@ This library is designed for applications requiring authentic Kurdish calendar s
 
 1. **Authentic Kurdish Calendar Support** — Provides a proper Kurdish calendar implementation with culturally accurate month and day names
 2. **Multi-Dialect Support** — Handles Sorani, Kurmanji, and Hawrami dialects in both Latin and Arabic scripts
-3. **Astronomical Precision** — Offers both simplified (fast) and astronomically precise (accurate) date calculations
+3. **Astronomical Precision** — Choose a fixed 21 March start or an estimated spring equinox
 4. **Gregorian Integration** — Formats Gregorian dates with Kurdish Sorani and Kurdish Kurmanji month names as used in Kurdistan Region
 5. **Bidirectional Conversion** — Seamlessly converts between Gregorian and Kurdish calendars
 
 ## Features
 
 - ✅ **Dual Calendar Types**
-  - `KurdishDate` — Simplified calculation (suitable for 99.9% of use cases)
+  - `KurdishDate` — Simplified calculation with a fixed 21 March start
   - `KurdishAstronomicalDate` — Astronomical precision using Jean Meeus algorithms
 - ✅ **Multiple Dialects** — Sorani, Kurmanji, and Hawrami
 - ✅ **Dual Script Support** — Latin and Arabic scripts
@@ -179,8 +179,6 @@ The library supports ten dialect/script combinations:
 ### Standard Dates (`KurdishDate`)
 - Uses fixed 21 March for Nowruz calculation
 - Leap years include 29 February
-- Suitable for 99.9% of applications
-- Fast and predictable
 - Validated for consistency
 
 ### Astronomical Dates (`KurdishAstronomicalDate`)
@@ -199,7 +197,6 @@ The library supports ten dialect/script combinations:
 
 **When to use simplified dates:**
 - General applications (calendars, schedulers, reminders)
-- Performance-critical code
 - When fixed 21 March assumption is acceptable
 
 ### Test Coverage
@@ -268,7 +265,7 @@ string sorani = date.ToSoraniGregorian();
 string arabic = date.ToKurmanjiGregorian(
   GregorianKurmanjiFormatter.ScriptType.Arabic
 );
-// Output: "2 کانوونا ێکێ 2025"
+// Output: "٢٠٢٥ کانوونا ێکێ ٢"
 ```
 
 ## Documentation
@@ -311,7 +308,7 @@ Areas where contributions are particularly valuable:
 
 ## Licence
 
-This library is licensed under the MIT Licence. See [LICENSE](LICENSE.md) for full text.
+This library is licensed under the MIT Licence. See [LICENSE](LICENSE) for full text.
 
 ## Acknowledgements
 

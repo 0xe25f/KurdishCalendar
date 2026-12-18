@@ -92,11 +92,11 @@ string format1 = date.ToString("dd MMMM yyyy", KurdishDialect.SoraniLatin);
 
 // Day of week, day month year
 string format2 = date.ToString("dddd, d MMMM yyyy", KurdishDialect.SoraniLatin);
-// Output: "Hênî, 15 Xermanan 2725"
+// Output: "Şemme, 15 Xermanan 2725"
 
 // Abbreviated formats
 string format3 = date.ToString("ddd, d MMM yy", KurdishDialect.SoraniLatin);
-// Output: "Hên, 15 Xer 25"
+// Output: "Şem, 15 Xer 25"
 
 // Numeric with slashes
 string format4 = date.ToString("dd/MM/yyyy", KurdishDialect.SoraniLatin);
@@ -151,7 +151,7 @@ string shortFormat = date.ToString("d", KurdishDialect.SoraniArabic);
 // Output: "٢٧٢٥/٦/١٥"
 ```
 
-**Eastern Arabic-Indic Numerals:**
+**Arabic-Indic Numerals:**
 - ٠ (0), ١ (1), ٢ (2), ٣ (3), ٤ (4)
 - ٥ (5), ٦ (6), ٧ (7), ٨ (8), ٩ (9)
 
@@ -169,7 +169,7 @@ date.ToString("yyyy-MM-dd", dialect);
 
 // Long with day of week
 date.ToString("dddd, dd MMMM yyyy", dialect);
-// Output: "Hênî, 15 Xermanan 2725"
+// Output: "Şemme, 15 Xermanan 2725"
 
 // Month and year only
 date.ToString("MMMM yyyy", dialect);
@@ -177,7 +177,7 @@ date.ToString("MMMM yyyy", dialect);
 
 // Abbreviated
 date.ToString("ddd, MMM d, yy", dialect);
-// Output: "Hên, Xer 15, 25"
+// Output: "Şem, Xer 15, 25"
 ```
 
 ### Escape Sequences
@@ -197,7 +197,7 @@ string format2 = date.ToString("\"Year\" yyyy", KurdishDialect.SoraniLatin);
 
 // Backslash escape
 string format3 = date.ToString(@"yyyy\-MM\-dd", KurdishDialect.SoraniLatin);
-// Output: "2725-06-15"
+// Output: "2725-01-01"
 ```
 
 ## Text Direction
@@ -310,7 +310,7 @@ KurdishDate.Parse("15 Xermanan 2725", KurdishDialect.SoraniLatin);
 Use `TryParse` for user input to avoid exceptions:
 
 ```csharp
-string userInput = GetUserInput();
+string userInput = "15/01/2725";
 
 if (KurdishDate.TryParse(userInput, KurdishDialect.SoraniLatin, out KurdishDate result))
 {
@@ -429,16 +429,19 @@ foreach (var dialect in dialects)
 ### 1. Always Specify Dialect
 
 ```csharp
+KurdishDate date = new KurdishDate(2725, 6, 15);
 // Good
 string formatted = date.ToString("D", KurdishDialect.SoraniLatin);
 
 // Avoid (uses default)
-string formatted = date.ToString();
+string defaultFormat = date.ToString();
 ```
 
 ### 2. Use TryParse for User Input
 
 ```csharp
+string input = "15/01/2725";
+KurdishDialect dialect = KurdishDialect.SoraniLatin;
 // Good - handles invalid input gracefully
 if (KurdishDate.TryParse(input, dialect, out KurdishDate date))
 {
@@ -446,31 +449,34 @@ if (KurdishDate.TryParse(input, dialect, out KurdishDate date))
 }
 
 // Avoid - may throw exception
-KurdishDate date = KurdishDate.Parse(input, dialect);
+KurdishDate parsed = KurdishDate.Parse(input, dialect);
 ```
 
 ### 3. Match Format to Usage
 
 ```csharp
+KurdishDialect dialect = KurdishDialect.SoraniLatin;
+KurdishDate date = new KurdishDate(2725, 6, 15);
 // For display to users
 string display = date.ToString("D", dialect);  // Long format
 
 // For storage/transmission
 string storage = date.ToString("yyyy-MM-dd", dialect);  // ISO format
 
-// For logs
-string log = date.ToString("yyyy-MM-dd HH:mm:ss", dialect);  // If you need timestamp
+// KurdishDate stores a date only. Record the UTC timestamp separately.
+string log = $"{DateTime.UtcNow:O} {storage}";
 ```
 
 ### 4. Be Consistent with Text Direction
 
 ```csharp
+KurdishDate date = new KurdishDate(2725, 6, 15);
 // Let the library handle it based on script
 string formatted = date.ToString("D", KurdishDialect.SoraniArabic);
 
 // Only override when you have a specific requirement
 string customDirection = date.ToString(
-  "D", 
+  "D",
   KurdishDialect.SoraniArabic,
   KurdishTextDirection.LeftToRight
 );
@@ -479,6 +485,8 @@ string customDirection = date.ToString(
 ### 5. Validate Parsed Dates
 
 ```csharp
+string input = "15/01/2725";
+KurdishDialect dialect = KurdishDialect.SoraniLatin;
 if (KurdishDate.TryParse(input, dialect, out KurdishDate date))
 {
   // Additional validation
@@ -487,9 +495,9 @@ if (KurdishDate.TryParse(input, dialect, out KurdishDate date))
     Console.WriteLine("Year out of expected range");
     return;
   }
-  
+
   // Process valid date
-  ProcessDate(date);
+  Console.WriteLine(date);
 }
 ```
 

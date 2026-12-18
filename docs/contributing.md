@@ -21,18 +21,24 @@ Found a bug? Please report it via GitHub Issues:
 - Expected vs actual behaviour
 
 **Example:**
-```
+
 **Version**: 1.1.0
 **Environment**: .NET 10.0, Ubuntu 22.04
 
 **Code**:
 ```csharp
-var date = KurdishDate.Parse("invalid", KurdishDialect.SoraniLatin);
+try
+{
+  var date = KurdishDate.Parse("invalid", KurdishDialect.SoraniLatin);
+}
+catch (FormatException)
+{
+  Console.WriteLine("FormatException");
+}
 ```
 
 **Expected**: FormatException thrown
-**Actual**: Application crashes
-```
+**Actual**: Record the observed result here. Version 1.1.0 throws the expected exception.
 
 ### 2. Suggest Features
 
@@ -90,43 +96,15 @@ Expected output: All tests passing
 
 ### 1. Code Style
 
-**Follow Existing Conventions:**
+Use British English in comments, explicit types and two spaces per indentation level.
 
 ```csharp
-// Good - British English in comments
-/// <summary>
-/// Converts this colourful Kurdish date to Gregorian DateTime.
-/// </summary>
-
-// Avoid - American English
-/// <summary>
-/// Converts this colorful Kurdish date to Gregorian DateTime.
-/// </summary>
-
-// Good - Explicit types, no 'var'
+// Convert a Kurdish date to its Gregorian equivalent.
 KurdishDate date = new KurdishDate(2725, 1, 1);
 DateTime gregorian = date.ToDateTime();
-
-// Avoid - Use of 'var'
-var date = new KurdishDate(2725, 1, 1);
-var gregorian = date.ToDateTime();
-
-// Good - 2-space indentation
-public void Method()
+if (gregorian.Month == 3)
 {
-  if (condition)
-  {
-    DoSomething();
-  }
-}
-
-// Avoid - 4-space indentation
-public void Method()
-{
-    if (condition)
-    {
-        DoSomething();
-    }
+  Console.WriteLine(gregorian.ToString("yyyy-MM-dd"));
 }
 ```
 
@@ -138,17 +116,18 @@ public void Method()
 /// <summary>
 /// Adds the specified number of days to this date.
 /// </summary>
+/// <param name="date">The starting date.</param>
 /// <param name="days">The number of days to add (can be negative).</param>
 /// <returns>A new <see cref="KurdishDate"/> representing the result.</returns>
 /// <example>
 /// <code>
 /// KurdishDate date = new KurdishDate(2725, 1, 15);
-/// KurdishDate tomorrow = date.AddDays(1);
+/// KurdishDate tomorrow = AddDays(date, 1);
 /// </code>
 /// </example>
-public KurdishDate AddDays(int days)
+public static KurdishDate AddDays(KurdishDate date, int days)
 {
-  // Implementation
+  return date.AddDays(days);
 }
 ```
 
@@ -211,25 +190,25 @@ public void AddDays_CrossesMonthBoundary()
 
 ```csharp
 // Good - Specific exception with helpful message
-public KurdishDate(int year, int month, int day)
+public static KurdishDate CreateDate(int year, int month, int day)
 {
   if (year < 1)
   {
     throw new ArgumentOutOfRangeException(
-      nameof(year), 
+      nameof(year),
       "Year must be 1 or greater."
     );
   }
-  
+
   if (month < 1 || month > 12)
   {
     throw new ArgumentOutOfRangeException(
-      nameof(month), 
+      nameof(month),
       "Month must be between 1 and 12."
     );
   }
-  
-  // Validation continues...
+
+  return new KurdishDate(year, month, day);
 }
 ```
 
@@ -238,18 +217,11 @@ public KurdishDate(int year, int month, int day)
 **Date types are immutable:**
 
 ```csharp
-// Good - Return new instance
-public KurdishDate AddDays(int days)
-{
-  DateTime gregorian = ToDateTime().AddDays(days);
-  return new KurdishDate(gregorian);
-}
-
-// Avoid - Modifying this instance
-public void AddDays(int days)
-{
-  this.Day += days; // Error: readonly struct
-}
+KurdishDate date = new KurdishDate(2725, 1, 1);
+// AddDays returns a new date. The original stays unchanged.
+KurdishDate tomorrow = date.AddDays(1);
+Console.WriteLine(date.Day); // 1
+Console.WriteLine(tomorrow.Day); // 2
 ```
 
 ### 6. Thread Safety
@@ -268,8 +240,8 @@ public static DateTime GetCached(int year)
     {
       return value;
     }
-    
-    DateTime result = Calculate(year);
+
+    DateTime result = KurdishAstronomicalDate.GetEquinoxMomentUtc(year);
     _cache[year] = result;
     return result;
   }
@@ -476,17 +448,11 @@ docs/
 ### Documentation Style
 
 **Use British English:**
-```markdown
-<!-- Good -->
-The library provides localised date formatting.
-
-<!-- Avoid -->
-The library provides localized date formatting.
-```
+For example, write “The library provides localised date formatting.”
 
 **Code Examples:**
-```markdown
-<!-- Good - Complete, runnable examples -->
+
+Include the import and expected output.
 ```csharp
 using KurdishCalendar.Core;
 
@@ -495,11 +461,12 @@ Console.WriteLine(date.ToString("D", KurdishDialect.SoraniLatin));
 // Output: "1 Xakelêwe 2725"
 ```
 
-<!-- Avoid - Incomplete snippets -->
+For custom formatting, include the pattern and the resulting string.
 ```csharp
-var date = ...
-date.ToString(...);
-```
+KurdishDate date = new KurdishDate(2725, 1, 1);
+string formatted = date.ToString("yyyy-MM-dd", KurdishDialect.SoraniLatin);
+Console.WriteLine(formatted);
+// Output: "2725-01-01"
 ```
 
 ## Release Process

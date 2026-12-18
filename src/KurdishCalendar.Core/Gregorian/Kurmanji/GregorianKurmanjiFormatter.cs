@@ -103,7 +103,7 @@ namespace KurdishCalendar.Core
     /// string month = GregorianKurmanjiFormatter.GetMonthName(1); // Returns "Kanûna Duyê"
     /// 
     /// // Get abbreviated Arabic name for December
-    /// string monthAbbr = GregorianKurmanjiFormatter.GetMonthName(12, ScriptType.Arabic, true); // Returns "کان ێک"
+    /// string monthAbbr = GregorianKurmanjiFormatter.GetMonthName(12, GregorianKurmanjiFormatter.ScriptType.Arabic, true); // Returns "کان ێک"
     /// </code>
     /// </example>
     public static string GetMonthName(int month, ScriptType script = ScriptType.Latin, bool abbreviated = false)
@@ -170,7 +170,7 @@ namespace KurdishCalendar.Core
     /// DateTime date = new DateTime(2025, 1, 28);
     /// 
     /// // Custom format
-    /// string formatted = GregorianKurmanjiFormatter.Format(date, ScriptType.Latin, "dd MMM yyyy");
+    /// string formatted = GregorianKurmanjiFormatter.Format(date, GregorianKurmanjiFormatter.ScriptType.Latin, "dd MMM yyyy");
     /// // Returns: "28 Kan Duy 2025"
     /// 
     /// // Default long format
@@ -216,8 +216,8 @@ namespace KurdishCalendar.Core
     /// // Returns: "28 Kan Duy 2025"
     /// 
     /// // Arabic script (RTL)
-    /// string shortArabic = GregorianKurmanjiFormatter.FormatShort(date, ScriptType.Arabic);
-    /// // Returns: "٢٠٢٥ کان دویێ ٢٨"
+    /// string shortArabic = GregorianKurmanjiFormatter.FormatShort(date, GregorianKurmanjiFormatter.ScriptType.Arabic);
+    /// // Returns: "٢٠٢٥ کان دوی ٢٨"
     /// </code>
     /// </example>
     public static string FormatShort(
@@ -256,7 +256,7 @@ namespace KurdishCalendar.Core
     /// // Returns: "28 Kanûna Duyê 2025"
     /// 
     /// // Arabic script (RTL)
-    /// string longArabic = GregorianKurmanjiFormatter.FormatLong(date, ScriptType.Arabic);
+    /// string longArabic = GregorianKurmanjiFormatter.FormatLong(date, GregorianKurmanjiFormatter.ScriptType.Arabic);
     /// // Returns: "٢٠٢٥ کانوونا دویێ ٢٨"
     /// </code>
     /// </example>
